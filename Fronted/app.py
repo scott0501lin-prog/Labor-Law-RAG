@@ -818,8 +818,12 @@ def _clean_questions(raw) -> list[dict]:
 
 
 def _clarify_text(questions: list[dict], lang: str) -> str:
+    """Clarifying questions as an ordinary chat message; the user answers in
+    the chat box in their own words. Options are only shown as a hint."""
     lines = [t(lang, "clarify_lead"), ""]
-    lines += [f"{n}. {q['q']}" for n, q in enumerate(questions, 1)]
+    for n, q in enumerate(questions, 1):
+        hint = f"（{'／'.join(q['options'])}）" if q["options"] else ""
+        lines.append(f"{n}. {q['q']}{hint}")
     lines += ["", t(lang, "clarify_hint")]
     return "\n".join(lines)
 
@@ -835,7 +839,8 @@ def _short_art(meta: dict) -> str:
 
 
 def _answers_only(reply: str) -> str:
-    """「問題：答案；問題：答案」 from the clarify form → 「答案；答案」.
+    """「問題：答案；問題：答案」 → 「答案；答案」 (replies in that shape, e.g.
+    from older chats that used the option form).
 
     The question wording is generated per run; only the user's answers should
     reach retrieval. Free-typed replies are returned unchanged."""
@@ -849,7 +854,13 @@ def _mostly_chinese(text: str) -> bool:
     return sum("一" <= c <= "鿿" for c in text) / max(len(text), 1) >= 0.3
 
 
+_SKIP_PHRASES = {t(l, "clarify_skip").lower() for l in LANGUAGES} | {"直接回答"}
+
+
 def _is_skip(text: str) -> bool:
+    bare = text.strip().strip("。.!！?？「」\"' ").lower()
+    if bare in _SKIP_PHRASES:            # 「直接回答」 / "Answer now" / …
+        return True
     return len(text) <= SKIP_MAX_LEN and any(kw in text for kw in SKIP_FOLLOWUP_TRIGGERS)
 
 
@@ -1370,40 +1381,6 @@ def show_landing_page():
     )
 
 
-CLARIFY_SKIP_TEXT = "直接回答"   # matches SKIP_FOLLOWUP_TRIGGERS in every UI language
-
-
-def _render_clarify_form(questions: list[dict], lang: str, n: str) -> None:
-    """Option buttons for the clarifying questions. Submitting sends the picks
-    as the user's next message (「問題：選項；…」), which _handle_prompt merges
-    with the original question; the user can also just type in the chat box.
-
-    *n* makes the widget keys unique per clarification round: reused keys
-    would pre-fill a new round (or a new chat) with the previous picks."""
-    with st.form(f"clarify_{n}"):
-        picks = []
-        for i, q in enumerate(questions):
-            if q["options"]:
-                v = st.radio(q["q"], q["options"], index=None, horizontal=True, key=f"cq_{n}_{i}")
-            else:
-                v = st.text_input(q["q"], key=f"cq_{n}_{i}")
-            picks.append((q["q"], v))
-        extra = st.text_input(t(lang, "clarify_other"), key=f"cq_{n}_x")
-        c1, c2 = st.columns(2)
-        sent = c1.form_submit_button(t(lang, "clarify_submit"), type="primary")
-        skip = c2.form_submit_button(t(lang, "clarify_skip"))
-    if skip:
-        st.session_state.btn_input = CLARIFY_SKIP_TEXT
-        st.rerun()
-    if sent:
-        parts = [f"{q}：{v}" for q, v in picks if v]
-        if extra and extra.strip():
-            parts.append(extra.strip())
-        if parts:
-            st.session_state.btn_input = "；".join(parts)
-            st.rerun()
-
-
 def _render_case_results(c_results: list, lang: str) -> None:
     """Render similar-case cards below the answer. Called only when user clicks the button."""
     st.markdown("---")
@@ -1567,12 +1544,6 @@ def show_chat_room():
         else:
             _render_case_results(st.session_state["_pending_cases"], lang)
 
-    # ── Clarifying questions: option buttons under the latest assistant message ──
-    _last = st.session_state.messages[-1] if st.session_state.messages else None
-    if _last and _last.get("role") == "assistant" and _last.get("clarify"):
-        _render_clarify_form(_last["clarify"], lang,
-                             _last.get("clarify_id") or str(len(st.session_state.messages)))
-
     prompt = st.chat_input(t(lang, "chat_input_placeholder"))
     if st.session_state.btn_input:
         prompt = st.session_state.btn_input
@@ -1597,8 +1568,7 @@ def show_chat_room():
                 resp = st.write_stream(resp)
         reply = {"role": "assistant", "content": str(resp)}
         if isinstance(resp, ClarifyReply):
-            reply["clarify"] = resp.questions      # rendered as option buttons
-            reply["clarify_id"] = uuid.uuid4().hex  # unique widget keys per round
+            reply["clarify"] = resp.questions      # kept with the chat for reference
         st.session_state.messages.append(reply)
 
         if not st.session_state.current_chat_id:

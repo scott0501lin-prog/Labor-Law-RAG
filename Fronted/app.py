@@ -780,7 +780,11 @@ def _analyze_intent(user_message: str, ui_lang: str, history: list | None = None
         ui_lang=ui_lang,
         clarify_allowed="可以" if clarify_allowed else "不可以（已問過，直接依現有資訊回答）",
     )
+    _t = time.perf_counter()
     result = _claude_json_call(prompt, _label="analyze_intent")
+    # Timed for the response-time log (review item 4-1): retrieval and
+    # generation are timed in query_rag_system, this call happens before it.
+    st.session_state["_t_intent"] = time.perf_counter() - _t
     if result:
         print(f"[INTENT]   query        = {result.get('translated_query')!r}")
         print(f"[INTENT]   followup={result.get('is_followup')} intent={result.get('intent')!r} "
@@ -940,6 +944,9 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
         st.session_state.intent_ctx = {"query": query, "search": search, "rounds": rounds + 1,
                                        "questions": questions, "analysis": analysis}
         st.session_state["_pending_cases"] = None
+        _ti = st.session_state.pop("_t_intent", 0.0) or 0.0
+        _rag_logger.info(f"q={prompt[:25]!r} clarify intent_call={_ti:.3f}s e2e={_ti:.3f}s "
+                         f"asked={[q['id'] for q in questions]}")
         return ClarifyReply(_clarify_text(questions, lang), questions)
 
     st.session_state.intent_ctx = None
@@ -1036,6 +1043,7 @@ def query_rag_system(
             return t(ui_lang, "err_no_api_key")
 
         _t0 = time.perf_counter()
+        _t_intent = st.session_state.pop("_t_intent", 0.0) or 0.0   # this turn's intent call
         client = _get_anthropic_client(api_key)
 
         _use_chroma = VECTOR_BACKEND == "chroma"
@@ -1218,6 +1226,8 @@ def query_rag_system(
 
         _rag_logger.info(
             f"q={user_prompt[:25]!r} zh={_is_chinese(user_prompt)} "
+            # intent_call happens before retrieval; e2e = intent_call + total
+            f"intent_call={_t_intent:.3f}s e2e={_t_intent + (_t_claude - _t0):.3f}s "
             f"load={_t_load-_t0:.3f}s "
             f"trans={_t_trans-_t_load:.3f}s "
             f"law_search={_t_law_search-_t_trans:.3f}s "
@@ -1409,6 +1419,78 @@ def show_landing_page():
     )
 
 
+# ==========================================
+# 5b. 頁面：法條與案例查詢 (review items C1–C6)
+# ==========================================
+@st.cache_resource(show_spinner="正在準備查詢索引…")
+def _search_corpora():
+    """Corpus objects for search_core, sharing the chat's model, vectors and
+    BM25 indexes (same artifacts, same chunk order)."""
+    from search_core import Corpus
+    a = _load_artifacts()
+    out = {}
+    for kind in ("law", "cases"):
+        emb, texts, metas, _ = a[kind]
+        out[kind] = Corpus(kind, emb, texts, metas, _load_bm25(kind, _startup_backend, texts, metas))
+    return a["model"], out
+
+
+def show_search_page():
+    from search_core import search, MIN_SIM
+    render_language_switcher()
+    with st.sidebar:
+        if st.button("💬 回到諮詢", use_container_width=True):
+            st.session_state.page = "Chat"
+            st.rerun()
+
+    st.markdown(
+        "<div style='border-bottom:2px solid #e6dece; padding-bottom:0.6rem; margin-bottom:0.8rem;'>"
+        "<h2 style='color:#1a3a28; font-size:1.35rem; font-weight:700; margin:0;'>🔎 法條與案例查詢</h2>"
+        "<span style='color:#7a6e58; font-size:0.85rem;'>直接查詢資料庫，不經 AI 生成；"
+        "輸入條號（例：勞基法第 24 條）會優先列出該條文</span></div>",
+        unsafe_allow_html=True,
+    )
+    with st.form("search_form"):
+        query = st.text_input("關鍵字或一句話", placeholder="例：加班費、第 32-1 條、公司可以扣全勤獎金嗎")
+        c1, c2 = st.columns([3, 2])
+        scope = c1.radio("範圍", ["全部", "法條", "案例"], horizontal=True)
+        k = c2.slider("每類筆數", 5, 10, 5)
+        submitted = st.form_submit_button("搜尋", type="primary")
+    if submitted:
+        st.session_state["_search"] = (query, scope, k)
+    if not st.session_state.get("_search"):
+        return
+    query, scope, k = st.session_state["_search"]
+    if not query.strip():
+        st.info("請輸入關鍵字。")
+        return
+
+    model, corpora = _search_corpora()
+    t0 = time.perf_counter()
+    results = search(query, model, corpora, scope=scope, k=k)
+    _rag_logger.info(f"search q={query[:25]!r} scope={scope} k={k} "
+                     f"hits={ {s: len(v) for s, v in results.items()} } {time.perf_counter() - t0:.3f}s")
+
+    icons = {"法條": "📜", "函釋": "📑", "問答": "💬", "判決": "⚖️"}
+    for section, items in results.items():
+        st.markdown(f"#### {section}（{len(items)}）")
+        if not items:
+            st.info("找不到相關結果。")
+            continue
+        for it in items:
+            tag = "📌 條號直接比對" if it["pinned"] else f"相似度 {it['sim']:.2f}"
+            st.markdown(f"**{icons.get(it['type'], '📄')} 〔{it['type']}〕{it['label']}**  \n"
+                        f"<span style='color:#7a6e58; font-size:0.82rem;'>{it['source']}　·　{tag}</span>",
+                        unsafe_allow_html=True)
+            st.markdown(it["summary"])
+            if it["url"]:
+                st.markdown(f"[🔗 查看原文]({it['url']})")
+            with st.expander("展開完整內容"):
+                st.markdown(it["full"])
+            st.divider()
+    st.caption(f"相似度低於門檻的結果不顯示（法條 {MIN_SIM['law']:.2f}、案例 {MIN_SIM['cases']:.2f}）。")
+
+
 def _render_case_results(c_results: list, lang: str) -> None:
     """Render similar-case cards below the answer. Called only when user clicks the button."""
     st.markdown("---")
@@ -1487,6 +1569,10 @@ def show_chat_room():
             st.session_state.current_chat_id = None
             st.session_state["_pending_cases"] = None
             st.session_state["_show_cases"]    = False
+            st.rerun()
+
+        if st.button("🔎 法條與案例查詢", use_container_width=True):
+            st.session_state.page = "Search"
             st.rerun()
 
         if st.button(t(lang, "btn_switch_role"), use_container_width=True):
@@ -1647,5 +1733,7 @@ if not st.session_state.logged_in:
     show_login_page()
 elif st.session_state.page == "Landing":
     show_landing_page()
+elif st.session_state.page == "Search":
+    show_search_page()
 else:
     show_chat_room()

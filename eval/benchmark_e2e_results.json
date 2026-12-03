@@ -1,0 +1,758 @@
+[
+ {
+  "q": "所有的事業單位都需要訂定工作規則嗎？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 5.395,
+  "ttft_s": 0.952,
+  "e2e_s": 10.17
+ },
+ {
+  "q": "如果勞工人數未滿30人之事業單位可否訂立工作規則？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.829,
+  "ttft_s": 0.57,
+  "e2e_s": 4.247
+ },
+ {
+  "q": "如果事業單位不依法訂定工作規則，是否有相關罰則？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.94,
+  "ttft_s": 6.123,
+  "e2e_s": 10.087
+ },
+ {
+  "q": "公司如無其他舊制年資員工，但僱有藍領外籍移工，請問該如何處理?",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.05,
+  "intent_s": 0.0,
+  "ttft_s": 0.585,
+  "e2e_s": 4.226
+ },
+ {
+  "q": "何謂結清年資？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.255,
+  "ttft_s": 0.493,
+  "e2e_s": 5.301
+ },
+ {
+  "q": "估算足額提撥後補存至專戶的差額是否可列為費用扣稅?",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.937,
+  "ttft_s": 0.563,
+  "e2e_s": 2.131
+ },
+ {
+  "q": "若未依規定足額提撥，會有罰則嗎?",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.37,
+  "intent_s": 0.0,
+  "ttft_s": 0.579,
+  "e2e_s": 4.93
+ },
+ {
+  "q": "退休計算平均工資時，是否要含未休完的特休假薪資?",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.35,
+  "ttft_s": 0.777,
+  "e2e_s": 6.458
+ },
+ {
+  "q": "如有符合53條之退休勞工，但還沒有要申請退休，此時公司表示要進行資遣，那該員工是否可請領舊制的退休金並同時領取新制的資遣費，亦或只能領取新舊制的資遣費？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.755,
+  "intent_s": 0.0,
+  "ttft_s": 0.568,
+  "e2e_s": 6.131
+ },
+ {
+  "q": "為什麼要設立勞工退休準備金？其法源依據為何？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.98,
+  "ttft_s": 0.485,
+  "e2e_s": 4.966
+ },
+ {
+  "q": "勞工退休準備金監督委員會是否一定要成立？如果事業單位只有一位勞工也要成立嗎？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.987,
+  "ttft_s": 4.458,
+  "e2e_s": 8.176
+ },
+ {
+  "q": "事業單位之董事及委任經理人得否擔任勞工退休準備金監督委員會之勞工代表？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.953,
+  "ttft_s": 0.519,
+  "e2e_s": 5.055
+ },
+ {
+  "q": "事業單位得否自行存入別家銀行？或以保險的方式，取代勞工退休準備金？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.987,
+  "ttft_s": 4.511,
+  "e2e_s": 9.614
+ },
+ {
+  "q": "事業單位依勞動基準法規定提撥勞工退休準備金之「每月薪資總額」採計範圍？另外何謂每月薪資總額?",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.021,
+  "ttft_s": 0.559,
+  "e2e_s": 5.932
+ },
+ {
+  "q": "事業單位內全體本國籍勞工若均選擇新制，並結清其適用新制前保留之工作年資後，如僱用外籍移工，能否依據勞工退休準備金提撥及管理辦法第9條規定領回勞工退休準備賸餘款？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.104,
+  "ttft_s": 0.478,
+  "e2e_s": 5.781
+ },
+ {
+  "q": "雇主及委任經理人之定義為何？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.914,
+  "ttft_s": 0.5,
+  "e2e_s": 3.978
+ },
+ {
+  "q": "勞工爾後有新舊制之年資時，如何計算資遣費？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.408,
+  "ttft_s": 0.539,
+  "e2e_s": 7.833
+ },
+ {
+  "q": "「醫療保健服務業」是否適用勞基準法第84條之1規定?",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.495,
+  "ttft_s": 0.554,
+  "e2e_s": 5.797
+ },
+ {
+  "q": "雇主資遣或開除勞工之相關程序及所需文件",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.878,
+  "ttft_s": 0.578,
+  "e2e_s": 7.65
+ },
+ {
+  "q": "勞工因普通傷病住院將往生但未達退休年齡，雇主是否應發給資遣費終止勞動契約？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.074,
+  "intent_s": 0.0,
+  "ttft_s": 0.563,
+  "e2e_s": 4.462
+ },
+ {
+  "q": "A公司派勞工到B公司上班，但是是B公司給薪及簽勞動契約，請問勞雇關係是跟A還是B？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.492,
+  "intent_s": 0.0,
+  "ttft_s": 0.519,
+  "e2e_s": 5.408
+ },
+ {
+  "q": "雇主預告資遣期間，同時勞工表示今天就離職，如何處理?",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.736,
+  "intent_s": 0.0,
+  "ttft_s": 0.591,
+  "e2e_s": 5.325
+ },
+ {
+  "q": "什麼樣的情形雇主須提前預告勞工終止勞動契約，並有資遣費？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.918,
+  "ttft_s": 0.663,
+  "e2e_s": 5.528
+ },
+ {
+  "q": "終止契約之預告時間怎麼計算？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.842,
+  "ttft_s": 0.667,
+  "e2e_s": 4.59
+ },
+ {
+  "q": "資方、事業單位資遣員工，請問應該注意那些勞動法規？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.293,
+  "intent_s": 0.0,
+  "ttft_s": 0.857,
+  "e2e_s": 6.582
+ },
+ {
+  "q": "什麼樣的情形勞工不得向雇主請求加發預告期間工資及資遣費？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.306,
+  "ttft_s": 0.595,
+  "e2e_s": 5.183
+ },
+ {
+  "q": "勞動契約中可以約定保證金及繳交制服費用嗎？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.949,
+  "ttft_s": 0.491,
+  "e2e_s": 6.013
+ },
+ {
+  "q": "不定期契約與定期契約公司可否隨意改變？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.872,
+  "ttft_s": 0.535,
+  "e2e_s": 4.784
+ },
+ {
+  "q": "原住民族歲時祭儀放假相關權益",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.894,
+  "ttft_s": 0.484,
+  "e2e_s": 4.355
+ },
+ {
+  "q": "51勞動節如遇勞工休息日時，是否有補休？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.353,
+  "intent_s": 0.0,
+  "ttft_s": 0.565,
+  "e2e_s": 3.611
+ },
+ {
+  "q": "本次修法之例假及休息日如何約定？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.8,
+  "ttft_s": 0.74,
+  "e2e_s": 5.29
+ },
+ {
+  "q": "國定假日全國一致規定何時開始實施？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.101,
+  "ttft_s": 0.576,
+  "e2e_s": 3.702
+ },
+ {
+  "q": "國定假日遇例假或休息日是否仍須補假？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.482,
+  "ttft_s": 0.52,
+  "e2e_s": 4.422
+ },
+ {
+  "q": "雇主可以讓我連續上7天以上的班嗎？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 2.0,
+  "intent_s": 0.0,
+  "ttft_s": 0.579,
+  "e2e_s": 5.106
+ },
+ {
+  "q": "勞工可以用通訊軟體(如：Line)向公司請假嗎?",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.958,
+  "ttft_s": 0.701,
+  "e2e_s": 4.561
+ },
+ {
+  "q": "依性平法第15條規定請一星期及五日之產假，不給薪之函釋",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.888,
+  "ttft_s": 0.936,
+  "e2e_s": 2.32
+ },
+ {
+  "q": "選舉罷免投票日給假及給付工資原則",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.85,
+  "ttft_s": 0.509,
+  "e2e_s": 2.043
+ },
+ {
+  "q": "結婚何時生效？婚假應如何放？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.217,
+  "ttft_s": 0.548,
+  "e2e_s": 4.282
+ },
+ {
+  "q": "勞工普通傷病假怎麼請？病假期間工資如何給付？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.098,
+  "ttft_s": 1.181,
+  "e2e_s": 6.383
+ },
+ {
+  "q": "何謂公傷假？公傷假如何給薪？事業單位可否以勞工請公傷假超過一定期間，年終考核予以列為丙等？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.478,
+  "ttft_s": 0.668,
+  "e2e_s": 6.636
+ },
+ {
+  "q": "勞工是否可請安胎假？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.873,
+  "ttft_s": 0.802,
+  "e2e_s": 4.502
+ },
+ {
+  "q": "勞工事假，一年不得超過幾日？工資給付？如一年超過14日公司如何處理？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.08,
+  "ttft_s": 0.6,
+  "e2e_s": 4.341
+ },
+ {
+  "q": "喪假請假規定",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.806,
+  "ttft_s": 0.863,
+  "e2e_s": 4.553
+ },
+ {
+  "q": "勞工職業災害認定期間，其治療期間，應如何請假？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.976,
+  "ttft_s": 0.477,
+  "e2e_s": 5.753
+ },
+ {
+  "q": "職業災害期間可以終止契約嗎？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 0.998,
+  "intent_s": 0.0,
+  "ttft_s": 0.532,
+  "e2e_s": 4.182
+ },
+ {
+  "q": "職業災害期間是否有法律追溯權？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 0.857,
+  "intent_s": 0.0,
+  "ttft_s": 0.811,
+  "e2e_s": 4.566
+ },
+ {
+  "q": "按件計酬人員，職災薪資如何計算?",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.997,
+  "ttft_s": 0.691,
+  "e2e_s": 6.607
+ },
+ {
+  "q": "如何申請職災給付及職業病鑑定？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.925,
+  "ttft_s": 0.587,
+  "e2e_s": 5.361
+ },
+ {
+  "q": "公司可以和員工協商減少工時嗎?",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.431,
+  "intent_s": 0.0,
+  "ttft_s": 0.609,
+  "e2e_s": 4.775
+ },
+ {
+  "q": "勞工未同意實施減少工時，公司可以片面實施嗎？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.616,
+  "intent_s": 0.0,
+  "ttft_s": 0.563,
+  "e2e_s": 4.882
+ },
+ {
+  "q": "技術生訓練期滿，雇主若欲留用，有無時間限制？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.008,
+  "ttft_s": 0.501,
+  "e2e_s": 3.656
+ },
+ {
+  "q": "資遣費計算是取離職前六個月的平均工資，但若前六個月有請事假，是否須排除於平均工資計算之外？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.934,
+  "ttft_s": 5.31,
+  "e2e_s": 10.167
+ },
+ {
+  "q": "若是公司工作規則有訂一定資遣費支付，還是需要照勞基法上規定資遣費嗎?",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.061,
+  "intent_s": 0.0,
+  "ttft_s": 0.486,
+  "e2e_s": 5.15
+ },
+ {
+  "q": "資遣費計算標準為何?",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.749,
+  "ttft_s": 0.899,
+  "e2e_s": 7.817
+ },
+ {
+  "q": "勞資雙方約定的工資，可低於「最低工資」嗎？如雇主違反「最低工資法」，有罰則可處罰嗎？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.009,
+  "ttft_s": 0.713,
+  "e2e_s": 5.489
+ },
+ {
+  "q": "約定每日工作8小時，所以居家工作期間，勞工連續工作8小時（例如9:00~17:00），這樣可以嗎？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.346,
+  "intent_s": 0.0,
+  "ttft_s": 0.831,
+  "e2e_s": 5.065
+ },
+ {
+  "q": "勞工居家工作，以約定上下班時間為出勤紀錄，是否由雇主記錄即可？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.102,
+  "intent_s": 0.0,
+  "ttft_s": 0.54,
+  "e2e_s": 4.88
+ },
+ {
+  "q": "居家工作能否比照勞工因公出差外勤模式，以公出單取代出勤紀錄?",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.226,
+  "intent_s": 0.0,
+  "ttft_s": 0.496,
+  "e2e_s": 5.046
+ },
+ {
+  "q": "居家工作是否要有工時紀錄？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.909,
+  "ttft_s": 0.711,
+  "e2e_s": 5.313
+ },
+ {
+  "q": "休息日第9至第12小時加班費計算方式？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.907,
+  "ttft_s": 5.606,
+  "e2e_s": 9.96
+ },
+ {
+  "q": "雇主是否要給勞工「工資明細」（薪資單）？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.948,
+  "ttft_s": 0.524,
+  "e2e_s": 5.028
+ },
+ {
+  "q": "休息日加班費如何計算？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.121,
+  "ttft_s": 0.825,
+  "e2e_s": 5.594
+ },
+ {
+  "q": "休息日加班工時總量控管所指為何？休息日之工作時間要不要計入每月的加班上限？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.967,
+  "ttft_s": 0.565,
+  "e2e_s": 5.009
+ },
+ {
+  "q": "月薪制勞工產假工資應如何計算？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.836,
+  "ttft_s": 0.522,
+  "e2e_s": 5.088
+ },
+ {
+  "q": "勞工於假日工作時，除發給當日工資外，是否應再加發一日工資",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.02,
+  "ttft_s": 1.327,
+  "e2e_s": 4.951
+ },
+ {
+  "q": "時薪制勞工於國定假日上班薪資是否要加倍發給？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.324,
+  "intent_s": 0.0,
+  "ttft_s": 0.557,
+  "e2e_s": 4.124
+ },
+ {
+  "q": "如果加班時間跨夜(到凌晨)，工時要如何計算?",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.067,
+  "intent_s": 0.0,
+  "ttft_s": 0.491,
+  "e2e_s": 4.661
+ },
+ {
+  "q": "時薪制勞工產假工資應如何計算？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.934,
+  "ttft_s": 0.607,
+  "e2e_s": 5.156
+ },
+ {
+  "q": "另如選舉當日公司只給三小時但來不及投票，公司是否有違法，另可否要求公司將該日改為假日加發一天工資?",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.06,
+  "ttft_s": 0.711,
+  "e2e_s": 6.34
+ },
+ {
+  "q": "平均工資如何計算？如果工作未滿6個月，又該如何計算？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.051,
+  "ttft_s": 0.536,
+  "e2e_s": 4.698
+ },
+ {
+  "q": "時薪制人員(工讀生、部分工時人員)，逢法定休假日出勤，工資該如何給付?",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.018,
+  "intent_s": 0.0,
+  "ttft_s": 0.523,
+  "e2e_s": 5.044
+ },
+ {
+  "q": "颱風天經主管機關宣布停止上班時，雇主要求勞工出勤者，且因颱風要求加班，工資該如何給付？是否需給事後休息？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.294,
+  "intent_s": 0.0,
+  "ttft_s": 0.803,
+  "e2e_s": 6.33
+ },
+ {
+  "q": "工讀生於紀念日、勞動節及其他由中央主管機關規定應放假之日出勤工作，工資應如何發給？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.999,
+  "ttft_s": 0.786,
+  "e2e_s": 4.688
+ },
+ {
+  "q": "預告工資以何薪資條件做為計算基準(當月實領或應領薪資)？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.022,
+  "ttft_s": 0.594,
+  "e2e_s": 4.994
+ },
+ {
+  "q": "平均工資如何計算？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.064,
+  "ttft_s": 0.878,
+  "e2e_s": 4.686
+ },
+ {
+  "q": "勞工因故未於休假日出席教育訓練，是否以曠工論？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 0.88,
+  "intent_s": 0.0,
+  "ttft_s": 0.502,
+  "e2e_s": 4.789
+ },
+ {
+  "q": "員工出差除旅費外，若出差期間超過工時可否申請加班費， 如何計算 ?",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 0.932,
+  "intent_s": 0.0,
+  "ttft_s": 0.749,
+  "e2e_s": 5.954
+ },
+ {
+  "q": "績效獎金算不算工資，列入平均工資計算？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 1.427,
+  "ttft_s": 0.488,
+  "e2e_s": 5.874
+ },
+ {
+  "q": "事業單位簽訂一定期滿服務合約，如必須提前解約離職，勞工是否應依約賠償，雇主是否可逕自扣發工資等疑義？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.245,
+  "intent_s": 0.0,
+  "ttft_s": 1.708,
+  "e2e_s": 6.077
+ },
+ {
+  "q": "事業單位可否以品質扣款、盤損等名義扣發績效獎金作為賠償之用？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.271,
+  "intent_s": 0.0,
+  "ttft_s": 0.535,
+  "e2e_s": 6.281
+ },
+ {
+  "q": "勞基法是否對員工年終獎金有相關規定？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.86,
+  "ttft_s": 0.479,
+  "e2e_s": 4.437
+ },
+ {
+  "q": "年終獎金計算起迄時間？",
+  "clarified": false,
+  "out_of_scope": false,
+  "clarify_s": null,
+  "intent_s": 0.855,
+  "ttft_s": 0.782,
+  "e2e_s": 4.3
+ },
+ {
+  "q": "雇主是否得以居家工作為由，取消勞工的伙食津貼相關費用？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.008,
+  "intent_s": 0.0,
+  "ttft_s": 0.532,
+  "e2e_s": 4.331
+ },
+ {
+  "q": "雇主是否得以居家工作為由，取消勞工的交通津貼相關費用？",
+  "clarified": true,
+  "out_of_scope": false,
+  "clarify_s": 1.215,
+  "intent_s": 0.0,
+  "ttft_s": 0.761,
+  "e2e_s": 4.351
+ }
+]

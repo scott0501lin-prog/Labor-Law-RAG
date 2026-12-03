@@ -1112,7 +1112,13 @@ def query_rag_system(
             # below the top results (e.g. 勞基法 §70 for 「不訂工作規則有罰則嗎」).
             asks = any(k in search_query for k in _PENALTY_KW)
             src = l_results + (l_pool[plan.law_k:] if asks else [])
-            pen_results = [first[k] for k in penalties_for(src, pmap) if k in first]
+            # 最低工資法 §17 is mapped from every article of that act, so a stray
+            # hit (「月薪 5 萬」 retrieving §5) attached it to overtime answers.
+            # Keep it only when the question is about the minimum wage.
+            about_min_wage = ("最低工資法" in plan.laws
+                              or any(k in search_query for k in ("最低工資", "基本工資")))
+            pen_results = [first[k] for k in penalties_for(src, pmap)
+                           if k in first and (k[0] != "最低工資法" or about_min_wage)]
         _t_force_l = time.perf_counter()
 
         if _use_chroma:
@@ -1438,31 +1444,33 @@ def _search_corpora():
 def show_search_page():
     from search_core import search, MIN_SIM
     render_language_switcher()
+    lang = st.session_state.ui_lang
     with st.sidebar:
-        if st.button("💬 回到諮詢", use_container_width=True):
+        if st.button(t(lang, "search_back"), use_container_width=True):
             st.session_state.page = "Chat"
             st.rerun()
 
     st.markdown(
         "<div style='border-bottom:2px solid #e6dece; padding-bottom:0.6rem; margin-bottom:0.8rem;'>"
-        "<h2 style='color:#1a3a28; font-size:1.35rem; font-weight:700; margin:0;'>🔎 法條與案例查詢</h2>"
-        "<span style='color:#7a6e58; font-size:0.85rem;'>直接查詢資料庫，不經 AI 生成；"
-        "輸入條號（例：勞基法第 24 條）會優先列出該條文</span></div>",
+        f"<h2 style='color:#1a3a28; font-size:1.35rem; font-weight:700; margin:0;'>{t(lang, 'search_btn')}</h2>"
+        f"<span style='color:#7a6e58; font-size:0.85rem;'>{t(lang, 'search_sub')}</span></div>",
         unsafe_allow_html=True,
     )
+    scope_label = {"全部": t(lang, "search_all"), "法條": t(lang, "search_law"), "案例": t(lang, "search_case")}
     with st.form("search_form"):
-        query = st.text_input("關鍵字或一句話", placeholder="例：加班費、第 32-1 條、公司可以扣全勤獎金嗎")
+        query = st.text_input(t(lang, "search_label"), placeholder=t(lang, "search_ph"))
         c1, c2 = st.columns([3, 2])
-        scope = c1.radio("範圍", ["全部", "法條", "案例"], horizontal=True)
-        k = c2.slider("每類筆數", 5, 10, 5)
-        submitted = st.form_submit_button("搜尋", type="primary")
+        scope = c1.radio(t(lang, "search_scope"), ["全部", "法條", "案例"], horizontal=True,
+                         format_func=scope_label.get)
+        k = c2.slider(t(lang, "search_k"), 5, 10, 5)
+        submitted = st.form_submit_button(t(lang, "search_go"), type="primary")
     if submitted:
         st.session_state["_search"] = (query, scope, k)
     if not st.session_state.get("_search"):
         return
     query, scope, k = st.session_state["_search"]
     if not query.strip():
-        st.info("請輸入關鍵字。")
+        st.info(t(lang, "search_empty"))
         return
 
     model, corpora = _search_corpora()
@@ -1472,23 +1480,25 @@ def show_search_page():
                      f"hits={ {s: len(v) for s, v in results.items()} } {time.perf_counter() - t0:.3f}s")
 
     icons = {"法條": "📜", "函釋": "📑", "問答": "💬", "判決": "⚖️"}
+    type_label = {"法條": t(lang, "type_law"), "函釋": t(lang, "type_fint"),
+                  "問答": t(lang, "type_faq"), "判決": t(lang, "type_judg")}
     for section, items in results.items():
-        st.markdown(f"#### {section}（{len(items)}）")
+        st.markdown(f"#### {scope_label.get(section, section)}（{len(items)}）")
         if not items:
-            st.info("找不到相關結果。")
+            st.info(t(lang, "search_none"))
             continue
         for it in items:
-            tag = "📌 條號直接比對" if it["pinned"] else f"相似度 {it['sim']:.2f}"
-            st.markdown(f"**{icons.get(it['type'], '📄')} 〔{it['type']}〕{it['label']}**  \n"
-                        f"<span style='color:#7a6e58; font-size:0.82rem;'>{it['source']}　·　{tag}</span>",
+            tag = t(lang, "search_pinned") if it["pinned"] else f"{t(lang, 'search_sim')} {it['sim']:.2f}"
+            st.markdown(f"**{icons.get(it['type'], '📄')} 〔{type_label.get(it['type'], it['type'])}〕{it['label']}**  "
+                        f"<br><span style='color:#7a6e58; font-size:0.82rem;'>{it['source']}　·　{tag}</span>",
                         unsafe_allow_html=True)
             st.markdown(it["summary"])
             if it["url"]:
-                st.markdown(f"[🔗 查看原文]({it['url']})")
-            with st.expander("展開完整內容"):
+                st.markdown(f"[{t(lang, 'search_link')}]({it['url']})")
+            with st.expander(t(lang, "search_full")):
                 st.markdown(it["full"])
             st.divider()
-    st.caption(f"相似度低於門檻的結果不顯示（法條 {MIN_SIM['law']:.2f}、案例 {MIN_SIM['cases']:.2f}）。")
+    st.caption(t(lang, "search_caption").format(law=f"{MIN_SIM['law']:.2f}", case=f"{MIN_SIM['cases']:.2f}"))
 
 
 def _render_case_results(c_results: list, lang: str) -> None:
@@ -1571,7 +1581,7 @@ def show_chat_room():
             st.session_state["_show_cases"]    = False
             st.rerun()
 
-        if st.button("🔎 法條與案例查詢", use_container_width=True):
+        if st.button(t(lang, "search_btn"), use_container_width=True):
             st.session_state.page = "Search"
             st.rerun()
 

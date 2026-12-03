@@ -559,6 +559,13 @@ def _penalty_index(backend: str, _texts: list, _metas: list):
     return pmap, first
 
 
+@st.cache_resource
+def _article_db(backend: str, _texts: list, _metas: list) -> dict:
+    """{(law, article_no): full article text} for the citation check."""
+    _, first = _penalty_index(backend, _texts, _metas)
+    return {k: (m.get("display_text") or t) for k, (t, m) in first.items()}
+
+
 _PENALTY_KW = ("罰", "違法", "違反", "檢舉", "申訴")
 
 
@@ -624,6 +631,7 @@ from intent_router import make_plan, heuristic_intent, detect_laws, INTENTS
 from penalties import build_penalty_map, penalties_for, label_paragraphs
 from overtime_calc import overtime_pay
 from clarify_scenarios import build_questions
+from citation_check import check_answer, format_result
 
 PENALTY_POOL = 10   # law results searched for penalty provisions when asked about 罰則
 
@@ -1185,10 +1193,12 @@ def query_rag_system(
     def _stream() -> Iterator[str]:
         """Stream the <answer> body; OUT scope gets the fixed referral text instead."""
         is_out = False
+        _answer_parts: list[str] = []
         try:
             for piece in stream_reply(_raw()):
                 # stream_reply yields the OUT_OF_SCOPE_TEXT object itself for OUT scope
                 is_out = is_out or piece is OUT_OF_SCOPE_TEXT
+                _answer_parts.append(piece)
                 yield piece
         except Exception as e:
             _rag_logger.info(
@@ -1232,6 +1242,16 @@ def query_rag_system(
         if _stats["stop"] == "max_tokens":
             # Never end silently mid-sentence (it happened at the old 2048 cap).
             yield "\n\n⚠️ 回答超過長度上限而被截斷，請把問題拆成較小的部分再問一次。"
+
+        if not is_out:
+            # Review item 2-4: check every cited article against the database.
+            try:
+                _chk = check_answer("".join(_answer_parts), _article_db(_backend, law_texts, law_metas))
+                _rag_logger.info(f"q={user_prompt[:25]!r} citations={_chk.checked} "
+                                 f"problems={len(_chk.problems)} {_chk.problems}")
+                yield format_result(_chk)
+            except Exception as e:  # the check must never break an answer
+                print(f"[CITE] check failed: {e!r}", flush=True)
 
         # OUT_OF_SCOPE_TEXT already lists referral channels
         if not is_out:

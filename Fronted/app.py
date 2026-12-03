@@ -1572,12 +1572,24 @@ def show_chat_room():
         else:
             _render_case_results(st.session_state["_pending_cases"], lang)
 
-    prompt = st.chat_input(t(lang, "chat_input_placeholder"))
+    # Review item 4-5: lock the input while a question is being answered.
+    # A submission is parked in _pending_prompt and the page reruns with the
+    # chat box disabled; only then is the question processed. Anything
+    # submitted while busy (double click, quick-question button) is dropped.
+    busy = st.session_state.get("_pending_prompt") is not None
+    new = st.chat_input(t(lang, "chat_input_placeholder"), disabled=busy)
     if st.session_state.btn_input:
-        prompt = st.session_state.btn_input
+        new = new or st.session_state.btn_input
         st.session_state.btn_input = None
+    if new and not busy:
+        st.session_state["_pending_prompt"] = new
+        st.rerun()
 
+    prompt = st.session_state.get("_pending_prompt")
     if prompt:
+        # Cleared before processing: a page reload mid-answer must not
+        # submit the same question again.
+        st.session_state["_pending_prompt"] = None
         # Clear previous case results when a new question is submitted
         st.session_state["_pending_cases"] = None
         st.session_state["_show_cases"]    = False

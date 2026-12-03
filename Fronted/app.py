@@ -640,12 +640,18 @@ CLAUDE_MODEL = "claude-haiku-5-5"
 # Answer budget. At 2048 a long answer (history + penalty articles) was cut
 # mid-sentence; the system prompt also asks for a compact answer.
 ANSWER_MAX_TOKENS = 4096
-# Haiku 5.5 thinks by default; thinking tokens count as output and delay the
-# first visible word (8-11 s TTFT measured on the overtime flow). Arithmetic
-# is done in code (overtime_calc.py), so answers are generated without it.
-# ANSWER_THINKING=adaptive restores the default.
-_ANSWER_THINKING = ({"type": "adaptive"} if os.getenv("ANSWER_THINKING", "").lower() == "adaptive"
-                    else {"type": "disabled"})
+# Answer-call thinking: adaptive at low effort. On 12 台北 FAQ questions,
+# disabled / low / medium / default effort all cited the expected article on
+# the same 10 questions; low matched disabled on speed (4.4 s avg, max 5.7 s)
+# while medium/default sometimes ran past 10 s.
+# Exception: when the arithmetic is already done in code (【試算結果】),
+# thinking adds nothing but time (low still took 8.6-10 s on the overtime
+# flow), so those answers are generated without it.
+#   ANSWER_THINKING=adaptive | disabled   ANSWER_EFFORT=low | medium | high
+_THINK_MODE = os.getenv("ANSWER_THINKING", "adaptive").lower()
+_ANSWER_THINKING = {"type": "adaptive"} if _THINK_MODE == "adaptive" else {"type": "disabled"}
+_ANSWER_EXTRA = ({"output_config": {"effort": os.getenv("ANSWER_EFFORT", "low")}}
+                 if _THINK_MODE == "adaptive" else {})
 
 
 @st.cache_resource
@@ -1153,7 +1159,8 @@ def query_rag_system(
                 with client.messages.stream(
                     model=CLAUDE_MODEL,
                     max_tokens=ANSWER_MAX_TOKENS,
-                    thinking=_ANSWER_THINKING,
+                    thinking=_NO_THINKING if calc_note else _ANSWER_THINKING,
+                    **({} if calc_note else _ANSWER_EXTRA),
                     system=system_prompt,
                     messages=[*_history_messages(history),
                               {"role": "user", "content": final_prompt}],
@@ -1214,6 +1221,7 @@ def query_rag_system(
             f"prompt_chars={len(final_prompt)} "
             f"input_tok={_input_tok} output_tok={_output_tok} "
             f"scope={'OUT' if is_out else 'IN'} retries={_stats['retries']} stop={_stats['stop']} "
+            f"think={'off' if calc_note else _THINK_MODE + '/' + _ANSWER_EXTRA.get('output_config', {}).get('effort', '-')} "
             f"intent={plan.intent} laws={','.join(plan.laws)} "
             # Which articles went into the prompt, to tell retrieval variation
             # apart from the model's own choice of what to cite.

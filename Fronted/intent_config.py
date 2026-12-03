@@ -111,3 +111,22 @@ OVERTIME_EXTRACTION_PROMPT = """\
 - missing_fields：必填欄位 day_type, hours, wage_amount 缺任一即列入
 - follow_up：一次最多問兩個問題，語氣親切；資訊已足夠則輸出空字串
 """
+
+# ── Follow-up form schema（前端補問按鈕依此自動產生元件）────────────────────
+# value 一律存中文（後端 prompt / enriched query 使用），顯示文字由 i18n 翻譯：
+#   欄位標題 key：fu_field_<field>；選項 key：fu_opt_<value>
+FOLLOWUP_FIELDS = {
+    "day_type": {
+        "type": "choice",
+        "options": ["平日", "休息日", "例假日", "國定假日"],
+    },
+    "hours": {
+        "type": "number",
+        "min": 0.5, "max": 24.0, "step": 0.5,
+    },
+    "wage_amount": {
+        "type": "wage",                     # 薪資類型（月薪／時薪）＋ 金額
+        "wage_type_options": ["月薪", "時薪"],
+        "min": 0, "step": 1000,
+    },
+}

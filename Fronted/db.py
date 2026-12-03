@@ -150,3 +150,49 @@ def load_chat(username: str, chat_id: str) -> list[dict]:
     db = get_db()
     doc = db.chat_histories.find_one({"username": username, "chat_id": chat_id})
     return doc["messages"] if doc else []
+
+
+# ==========================================
+# DEMO_MODE：只看前台用，資料存在記憶體（重啟即消失），不連 MongoDB
+# 啟用方式：DEMO_MODE=1 streamlit run Fronted/app.py
+# ==========================================
+if os.getenv("DEMO_MODE") == "1":
+    _demo_users: dict = {}
+    _demo_chats: dict = {}
+
+    def init_indexes():
+        pass
+
+    def register_user(username, password, security_question="", security_answer=""):
+        if username in _demo_users:
+            return False, "帳號已存在"
+        _demo_users[username] = password
+        return True, "註冊成功！"
+
+    def verify_user(username, password):
+        # 測試模式：任何帳密都可登入
+        return True, username
+
+    def get_security_question(username):
+        return "（測試模式）"
+
+    def reset_password(username, security_answer, new_password):
+        return True, "密碼重設成功！"
+
+    def save_chat(username, chat_id, messages):
+        _demo_chats[(username, chat_id)] = {
+            "chat_id": chat_id,
+            "title": _make_title(messages) or "新對話",
+            "updated_at": datetime.now(timezone.utc),
+            "messages": list(messages),
+        }
+
+    def list_chats(username):
+        rows = [dict(v, messages=None) for (u, _), v in _demo_chats.items() if u == username]
+        for r in rows:
+            r.pop("messages")
+        return sorted(rows, key=lambda r: r["updated_at"], reverse=True)
+
+    def load_chat(username, chat_id):
+        doc = _demo_chats.get((username, chat_id))
+        return doc["messages"] if doc else []

@@ -57,7 +57,7 @@ UI = {
         "history_empty": "無紀錄",
         "chat_input_placeholder": "輸入問題...",
         "thinking_spinner": "思考中...",
-        "err_no_api_key": "🚨 找不到 GEMINI_API_KEY，請在 .env 中設定。",
+        "err_no_api_key": "🚨 找不到 ANTHROPIC_API_KEY，請在 .env 中設定。",
         "qe_btn1": "被惡意資遣？", "qe_btn2": "加班費算法", "qe_btn3": "申請勞資調解", "qe_btn4": "職災補償",
         "qr_btn1": "合法資遣流程", "qr_btn2": "連續曠職處理", "qr_btn3": "工時薪資設定", "qr_btn4": "防範被員工索賠",
         "tab_forgot_pw": "🔑 忘記密碼",
@@ -117,7 +117,7 @@ UI = {
         "history_empty": "No history yet",
         "chat_input_placeholder": "Type your question...",
         "thinking_spinner": "Thinking...",
-        "err_no_api_key": "🚨 GEMINI_API_KEY not found. Please set it in .env.",
+        "err_no_api_key": "🚨 ANTHROPIC_API_KEY not found. Please set it in .env.",
         "qe_btn1": "Wrongful Termination?", "qe_btn2": "Overtime Pay Calculation",
         "qe_btn3": "Apply for Labor Mediation", "qe_btn4": "Workplace Injury Compensation",
         "qr_btn1": "Legal Termination Process", "qr_btn2": "Handling Repeated Absences",
@@ -166,7 +166,7 @@ UI = {
         "history_empty": "履歴がありません",
         "chat_input_placeholder": "質問を入力してください...",
         "thinking_spinner": "考え中...",
-        "err_no_api_key": "🚨 GEMINI_API_KEYが見つかりません。.envに設定してください。",
+        "err_no_api_key": "🚨 ANTHROPIC_API_KEYが見つかりません。.envに設定してください。",
         "qe_btn1": "不当解雇された？", "qe_btn2": "残業代の計算方法",
         "qe_btn3": "労使調停の申請方法", "qe_btn4": "労災補償について",
         "qr_btn1": "合法的な解雇手続き", "qr_btn2": "無断欠勤の対応方法",
@@ -215,7 +215,7 @@ UI = {
         "history_empty": "기록이 없습니다",
         "chat_input_placeholder": "질문을 입력하세요...",
         "thinking_spinner": "생각 중...",
-        "err_no_api_key": "🚨 GEMINI_API_KEY를 찾을 수 없습니다. .env에 설정해 주세요.",
+        "err_no_api_key": "🚨 ANTHROPIC_API_KEY를 찾을 수 없습니다. .env에 설정해 주세요.",
         "qe_btn1": "부당 해고 당했나요?", "qe_btn2": "초과근무 수당 계산법",
         "qe_btn3": "노동 조정 신청 방법", "qe_btn4": "산재 보상",
         "qr_btn1": "합법적인 해고 절차", "qr_btn2": "무단결근 처리 방법",
@@ -264,7 +264,7 @@ UI = {
         "history_empty": "Belum ada riwayat",
         "chat_input_placeholder": "Ketik pertanyaan Anda...",
         "thinking_spinner": "Sedang berpikir...",
-        "err_no_api_key": "🚨 GEMINI_API_KEY tidak ditemukan. Silakan atur di .env.",
+        "err_no_api_key": "🚨 ANTHROPIC_API_KEY tidak ditemukan. Silakan atur di .env.",
         "qe_btn1": "Diberhentikan Secara Tidak Sah?", "qe_btn2": "Cara Menghitung Upah Lembur",
         "qe_btn3": "Mengajukan Mediasi Ketenagakerjaan", "qe_btn4": "Kompensasi Kecelakaan Kerja",
         "qr_btn1": "Prosedur PHK yang Legal", "qr_btn2": "Menangani Absen Berulang",
@@ -313,7 +313,7 @@ UI = {
         "history_empty": "Chưa có lịch sử",
         "chat_input_placeholder": "Nhập câu hỏi của bạn...",
         "thinking_spinner": "Đang suy nghĩ...",
-        "err_no_api_key": "🚨 Không tìm thấy GEMINI_API_KEY. Vui lòng thiết lập trong .env.",
+        "err_no_api_key": "🚨 Không tìm thấy ANTHROPIC_API_KEY. Vui lòng thiết lập trong .env.",
         "qe_btn1": "Bị sa thải trái luật?", "qe_btn2": "Cách tính tiền làm thêm giờ",
         "qe_btn3": "Xin hòa giải lao động", "qe_btn4": "Bồi thường tai nạn lao động",
         "qr_btn1": "Thủ tục chấm dứt hợp đồng hợp pháp", "qr_btn2": "Xử lý nhân viên nghỉ không phép nhiều lần",
@@ -362,7 +362,7 @@ UI = {
         "history_empty": "Wala pang kasaysayan",
         "chat_input_placeholder": "I-type ang inyong tanong...",
         "thinking_spinner": "Nag-iisip...",
-        "err_no_api_key": "🚨 Hindi mahanap ang GEMINI_API_KEY. Mangyaring i-set sa .env.",
+        "err_no_api_key": "🚨 Hindi mahanap ang ANTHROPIC_API_KEY. Mangyaring i-set sa .env.",
         "qe_btn1": "Hindi Makatwirang Tanggalan sa Trabaho?", "qe_btn2": "Kalkulasyon ng Overtime Pay",
         "qe_btn3": "Mag-apply para sa Labor Mediation", "qe_btn4": "Kompensasyon sa Aksidente sa Trabaho",
         "qr_btn1": "Legal na Proseso ng Pagtatanggal", "qr_btn2": "Pagharap sa Paulit-ulit na Pagliban",
@@ -381,3 +381,779 @@ DB_MSG_KEYS = {
 def t(lang: str, key: str) -> str:
     """取得指定語言的介面文字，找不到則 fallback 回繁體中文，再找不到就回傳 key 本身。"""
     return UI.get(lang, UI["繁體中文"]).get(key) or UI["繁體中文"].get(key, key)
+
+
+# ==========================================
+# 補充翻譯（todo 1-2 ~ 1-6）
+# - 法律專有名詞在譯文後以括號保留中文，避免誤譯（例假日／休息日／資遣費等）。
+# - 印尼文、越南文、菲律賓文為 AI 初稿，待母語者校對。
+# ==========================================
+_EXTRA = {
+    "繁體中文": {
+        "similar_cases_title": "**🔍 相似案例** *(案例僅供參考，每件情況不同)*",
+        "no_similar_cases": "未找到相似案例。",
+        "label_category": "類別",
+        "link_view_source": "🔗 查看原文",
+        "btn_show_cases": "🔍 查看相似案例",
+        "chat_subtitle": "勞動基準法 AI 顧問 · 勞動部法規資料庫",
+        "qe_q1": "我被資遣了！我的權益是什麼？",
+        "qe_q2": "加班費怎麼算？",
+        "qe_q3": "如何申請勞資調解？",
+        "qe_q4": "發生職災我可以申請哪些補償？",
+        "qr_q1": "合法資遣流程？",
+        "qr_q2": "員工連續曠職怎麼辦？",
+        "qr_q3": "如何合法設定工時與薪資？",
+        "qr_q4": "如何避免被員工索賠？",
+        "chat_input_placeholder": "例：休息日加班 4 小時，加班費怎麼算？",
+        "err_input_too_short": "請輸入至少 2 個字的問題",
+        "hint_browser_translate": "找不到您的語言？可使用瀏覽器的翻譯功能。",
+    },
+    "English": {
+        "tab_forgot_pw": "🔑 Forgot Password",
+        "forgot_pw_step1": "Step 1: Enter your username",
+        "forgot_pw_step2": "Step 2: Answer your security question and set a new password",
+        "btn_find_account": "Find Account",
+        "field_security_question": "Security question (used if you forget your password)",
+        "field_security_answer": "Security answer",
+        "field_new_password": "New password (at least 6 characters)",
+        "btn_reset_pw": "Reset Password",
+        "err_account_not_found": "Account not found",
+        "err_no_security_set": "No security question is set for this account. Please contact the administrator.",
+        "err_answer_wrong": "Incorrect security answer",
+        "msg_reset_success": "Password reset successful! Please switch to the \"Log In\" tab.",
+        "err_security_required": "Please choose a security question and enter an answer",
+        "similar_cases_title": "**🔍 Similar Cases** *(for reference only — every case is different)*",
+        "no_similar_cases": "No similar cases found.",
+        "label_category": "Category",
+        "link_view_source": "🔗 View original (Chinese)",
+        "btn_show_cases": "🔍 Show Similar Cases",
+        "chat_subtitle": "Labor Standards Act AI Advisor · Ministry of Labor regulations database",
+        "qe_q1": "I was laid off! What are my rights?",
+        "qe_q2": "How is overtime pay calculated?",
+        "qe_q3": "How do I apply for labor dispute mediation?",
+        "qe_q4": "What compensation can I claim for a workplace injury?",
+        "qr_q1": "What is the legal procedure for laying off an employee?",
+        "qr_q2": "What should I do if an employee is absent for several consecutive days without leave?",
+        "qr_q3": "How do I legally set working hours and wages?",
+        "qr_q4": "How can I avoid claims from employees?",
+        "chat_input_placeholder": "e.g. I worked 4 hours on a rest day (休息日) — how is overtime pay calculated?",
+        "err_input_too_short": "Please enter a question of at least 2 characters",
+        "hint_browser_translate": "Can't find your language? Use your browser's translate feature.",
+    },
+    "日本語": {
+        "tab_forgot_pw": "🔑 パスワードを忘れた",
+        "forgot_pw_step1": "ステップ1：アカウントを入力",
+        "forgot_pw_step2": "ステップ2：秘密の質問に答えて新しいパスワードを設定",
+        "btn_find_account": "アカウントを検索",
+        "field_security_question": "秘密の質問（パスワードを忘れた時に使用）",
+        "field_security_answer": "秘密の質問の答え",
+        "field_new_password": "新しいパスワード（6文字以上）",
+        "btn_reset_pw": "パスワードを再設定",
+        "err_account_not_found": "アカウントが見つかりません",
+        "err_no_security_set": "このアカウントには秘密の質問が設定されていません。管理者に連絡してください。",
+        "err_answer_wrong": "秘密の質問の答えが間違っています",
+        "msg_reset_success": "パスワードを再設定しました！「ログイン」タブに切り替えてください。",
+        "err_security_required": "秘密の質問を選び、答えを入力してください",
+        "similar_cases_title": "**🔍 類似事例** *（参考用です。個々の状況により異なります）*",
+        "no_similar_cases": "類似事例は見つかりませんでした。",
+        "label_category": "分類",
+        "link_view_source": "🔗 原文を見る（中国語）",
+        "btn_show_cases": "🔍 類似事例を見る",
+        "chat_subtitle": "労働基準法AIアドバイザー · 労働部法令データベース",
+        "qe_q1": "解雇（資遣）されました！私にはどんな権利がありますか？",
+        "qe_q2": "残業代はどのように計算しますか？",
+        "qe_q3": "労使調停はどのように申請しますか？",
+        "qe_q4": "労働災害に遭った場合、どんな補償を申請できますか？",
+        "qr_q1": "合法的な解雇（資遣）の手続きは？",
+        "qr_q2": "従業員が連続して無断欠勤した場合はどうすればよいですか？",
+        "qr_q3": "労働時間と賃金を合法的に設定するには？",
+        "qr_q4": "従業員からの請求を避けるには？",
+        "chat_input_placeholder": "例：休日（休息日）に4時間働いた場合、残業代はいくら？",
+        "err_input_too_short": "2文字以上の質問を入力してください",
+        "hint_browser_translate": "ご希望の言語がない場合は、ブラウザの翻訳機能をご利用ください。",
+    },
+    "한국어": {
+        "tab_forgot_pw": "🔑 비밀번호 찾기",
+        "forgot_pw_step1": "1단계: 계정 입력",
+        "forgot_pw_step2": "2단계: 보안 질문에 답하고 새 비밀번호 설정",
+        "btn_find_account": "계정 찾기",
+        "field_security_question": "보안 질문 (비밀번호를 잊었을 때 사용)",
+        "field_security_answer": "보안 질문 답변",
+        "field_new_password": "새 비밀번호 (6자 이상)",
+        "btn_reset_pw": "비밀번호 재설정",
+        "err_account_not_found": "계정을 찾을 수 없습니다",
+        "err_no_security_set": "이 계정에는 보안 질문이 설정되어 있지 않습니다. 관리자에게 문의하세요.",
+        "err_answer_wrong": "보안 질문 답변이 틀렸습니다",
+        "msg_reset_success": "비밀번호가 재설정되었습니다! '로그인' 탭으로 이동하세요.",
+        "err_security_required": "보안 질문을 선택하고 답변을 입력하세요",
+        "similar_cases_title": "**🔍 유사 사례** *(참고용이며 사안마다 다릅니다)*",
+        "no_similar_cases": "유사 사례를 찾지 못했습니다.",
+        "label_category": "분류",
+        "link_view_source": "🔗 원문 보기 (중국어)",
+        "btn_show_cases": "🔍 유사 사례 보기",
+        "chat_subtitle": "근로기준법 AI 상담 · 노동부 법규 데이터베이스",
+        "qe_q1": "해고(資遣)되었어요! 제 권리는 무엇인가요?",
+        "qe_q2": "초과근무 수당은 어떻게 계산하나요?",
+        "qe_q3": "노사 조정은 어떻게 신청하나요?",
+        "qe_q4": "산업재해를 당하면 어떤 보상을 신청할 수 있나요?",
+        "qr_q1": "합법적인 해고(資遣) 절차는?",
+        "qr_q2": "직원이 연속으로 무단결근하면 어떻게 해야 하나요?",
+        "qr_q3": "근로시간과 임금을 합법적으로 설정하려면?",
+        "qr_q4": "직원의 배상 청구를 예방하려면?",
+        "chat_input_placeholder": "예: 휴무일(休息日)에 4시간 일했는데 초과근무 수당은 얼마인가요?",
+        "err_input_too_short": "2자 이상의 질문을 입력하세요",
+        "hint_browser_translate": "원하는 언어가 없나요? 브라우저의 번역 기능을 이용하세요.",
+    },
+    "Bahasa Indonesia": {
+        "tab_forgot_pw": "🔑 Lupa Kata Sandi",
+        "forgot_pw_step1": "Langkah 1: Masukkan nama akun",
+        "forgot_pw_step2": "Langkah 2: Jawab pertanyaan keamanan dan buat kata sandi baru",
+        "btn_find_account": "Cari Akun",
+        "field_security_question": "Pertanyaan keamanan (digunakan jika lupa kata sandi)",
+        "field_security_answer": "Jawaban keamanan",
+        "field_new_password": "Kata sandi baru (minimal 6 karakter)",
+        "btn_reset_pw": "Atur Ulang Kata Sandi",
+        "err_account_not_found": "Akun tidak ditemukan",
+        "err_no_security_set": "Akun ini belum memiliki pertanyaan keamanan. Silakan hubungi admin.",
+        "err_answer_wrong": "Jawaban keamanan salah",
+        "msg_reset_success": "Kata sandi berhasil diatur ulang! Silakan pindah ke tab \"Masuk\".",
+        "err_security_required": "Pilih pertanyaan keamanan dan isi jawabannya",
+        "similar_cases_title": "**🔍 Kasus Serupa** *(hanya sebagai referensi — setiap kasus berbeda)*",
+        "no_similar_cases": "Tidak ditemukan kasus serupa.",
+        "label_category": "Kategori",
+        "link_view_source": "🔗 Lihat teks asli (Mandarin)",
+        "btn_show_cases": "🔍 Lihat Kasus Serupa",
+        "chat_subtitle": "Konsultan AI Undang-Undang Standar Ketenagakerjaan · Basis data Kementerian Tenaga Kerja",
+        "qe_q1": "Saya di-PHK (資遣)! Apa saja hak saya?",
+        "qe_q2": "Bagaimana cara menghitung upah lembur?",
+        "qe_q3": "Bagaimana cara mengajukan mediasi perselisihan kerja?",
+        "qe_q4": "Kompensasi apa yang bisa saya klaim jika mengalami kecelakaan kerja?",
+        "qr_q1": "Bagaimana prosedur PHK (資遣) yang sah?",
+        "qr_q2": "Apa yang harus dilakukan jika karyawan mangkir beberapa hari berturut-turut?",
+        "qr_q3": "Bagaimana mengatur jam kerja dan upah secara sah?",
+        "qr_q4": "Bagaimana mencegah tuntutan dari karyawan?",
+        "chat_input_placeholder": "Contoh: Saya lembur 4 jam di hari istirahat (休息日), berapa upah lemburnya?",
+        "err_input_too_short": "Masukkan pertanyaan minimal 2 karakter",
+        "hint_browser_translate": "Bahasa Anda tidak ada? Gunakan fitur terjemahan di browser Anda.",
+    },
+    "Tiếng Việt": {
+        "tab_forgot_pw": "🔑 Quên mật khẩu",
+        "forgot_pw_step1": "Bước 1: Nhập tên tài khoản",
+        "forgot_pw_step2": "Bước 2: Trả lời câu hỏi bảo mật và đặt mật khẩu mới",
+        "btn_find_account": "Tìm tài khoản",
+        "field_security_question": "Câu hỏi bảo mật (dùng khi quên mật khẩu)",
+        "field_security_answer": "Câu trả lời bảo mật",
+        "field_new_password": "Mật khẩu mới (ít nhất 6 ký tự)",
+        "btn_reset_pw": "Đặt lại mật khẩu",
+        "err_account_not_found": "Không tìm thấy tài khoản",
+        "err_no_security_set": "Tài khoản này chưa đặt câu hỏi bảo mật. Vui lòng liên hệ quản trị viên.",
+        "err_answer_wrong": "Câu trả lời bảo mật không đúng",
+        "msg_reset_success": "Đặt lại mật khẩu thành công! Vui lòng chuyển sang thẻ \"Đăng nhập\".",
+        "err_security_required": "Vui lòng chọn câu hỏi bảo mật và nhập câu trả lời",
+        "similar_cases_title": "**🔍 Vụ việc tương tự** *(chỉ để tham khảo — mỗi trường hợp mỗi khác)*",
+        "no_similar_cases": "Không tìm thấy vụ việc tương tự.",
+        "label_category": "Phân loại",
+        "link_view_source": "🔗 Xem bản gốc (tiếng Trung)",
+        "btn_show_cases": "🔍 Xem vụ việc tương tự",
+        "chat_subtitle": "Tư vấn AI Luật Tiêu chuẩn Lao động · Cơ sở dữ liệu Bộ Lao động",
+        "qe_q1": "Tôi bị cho thôi việc (資遣)! Tôi có những quyền lợi gì?",
+        "qe_q2": "Tiền làm thêm giờ được tính như thế nào?",
+        "qe_q3": "Làm thế nào để xin hòa giải tranh chấp lao động?",
+        "qe_q4": "Bị tai nạn lao động thì tôi có thể yêu cầu những khoản bồi thường nào?",
+        "qr_q1": "Quy trình cho thôi việc (資遣) hợp pháp là gì?",
+        "qr_q2": "Nhân viên nghỉ không phép nhiều ngày liên tiếp thì xử lý thế nào?",
+        "qr_q3": "Làm sao thiết lập giờ làm và tiền lương hợp pháp?",
+        "qr_q4": "Làm sao tránh bị nhân viên đòi bồi thường?",
+        "chat_input_placeholder": "Ví dụ: Tôi làm thêm 4 tiếng vào ngày nghỉ (休息日), tiền làm thêm tính thế nào?",
+        "err_input_too_short": "Vui lòng nhập câu hỏi có ít nhất 2 ký tự",
+        "hint_browser_translate": "Không có ngôn ngữ của bạn? Hãy dùng chức năng dịch của trình duyệt.",
+    },
+    "Filipino": {
+        "tab_forgot_pw": "🔑 Nakalimutan ang Password",
+        "forgot_pw_step1": "Hakbang 1: Ilagay ang username",
+        "forgot_pw_step2": "Hakbang 2: Sagutin ang security question at magtakda ng bagong password",
+        "btn_find_account": "Hanapin ang Account",
+        "field_security_question": "Security question (gagamitin kapag nakalimutan ang password)",
+        "field_security_answer": "Sagot sa security question",
+        "field_new_password": "Bagong password (hindi bababa sa 6 na character)",
+        "btn_reset_pw": "I-reset ang Password",
+        "err_account_not_found": "Hindi nakita ang account",
+        "err_no_security_set": "Walang security question ang account na ito. Makipag-ugnayan sa admin.",
+        "err_answer_wrong": "Mali ang sagot sa security question",
+        "msg_reset_success": "Matagumpay na na-reset ang password! Lumipat sa tab na \"Mag-log In\".",
+        "err_security_required": "Pumili ng security question at ilagay ang sagot",
+        "similar_cases_title": "**🔍 Mga Katulad na Kaso** *(para sa sanggunian lamang — iba-iba ang bawat kaso)*",
+        "no_similar_cases": "Walang nakitang katulad na kaso.",
+        "label_category": "Kategorya",
+        "link_view_source": "🔗 Tingnan ang orihinal (Chinese)",
+        "btn_show_cases": "🔍 Ipakita ang Mga Katulad na Kaso",
+        "chat_subtitle": "AI Advisor sa Labor Standards Act · Database ng Ministry of Labor",
+        "qe_q1": "Na-lay off ako (資遣)! Ano ang mga karapatan ko?",
+        "qe_q2": "Paano kinakalkula ang overtime pay?",
+        "qe_q3": "Paano mag-apply para sa labor dispute mediation?",
+        "qe_q4": "Anong kompensasyon ang maaari kong i-claim kapag naaksidente sa trabaho?",
+        "qr_q1": "Ano ang legal na proseso ng pag-lay off (資遣)?",
+        "qr_q2": "Ano ang gagawin kung ilang araw nang sunud-sunod na absent nang walang paalam ang empleyado?",
+        "qr_q3": "Paano legal na itakda ang oras ng trabaho at sahod?",
+        "qr_q4": "Paano maiiwasan ang mga claim mula sa empleyado?",
+        "chat_input_placeholder": "Hal.: Nag-overtime ako ng 4 na oras sa rest day (休息日), magkano ang overtime pay?",
+        "err_input_too_short": "Maglagay ng tanong na hindi bababa sa 2 character",
+        "hint_browser_translate": "Wala ang iyong wika? Gamitin ang translate feature ng iyong browser.",
+    },
+}
+for _lang, _d in _EXTRA.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# ==========================================
+# 情境補問表單（todo 第 2 項）
+# 選項 key 以中文值命名（fu_opt_<中文>），值本身送後端不翻譯。
+# ==========================================
+_FOLLOWUP = {
+    "繁體中文": {
+        "fu_intro": "為了準確計算加班費，請補充以下資訊（也可以直接跳過）：",
+        "fu_more": "還差一點資訊，請再補充（也可以直接跳過）：",
+        "fu_title": "📝 補充資訊",
+        "fu_round": "補問 {n}/{max}",
+        "fu_field_day_type": "加班日類型",
+        "fu_field_hours": "加班時數",
+        "fu_field_wage_type": "薪資類型",
+        "fu_field_wage_amount": "薪資金額（元）",
+        "fu_opt_平日": "平日", "fu_opt_休息日": "休息日", "fu_opt_例假日": "例假日", "fu_opt_國定假日": "國定假日",
+        "fu_opt_月薪": "月薪", "fu_opt_時薪": "時薪",
+        "fu_ph_hours": "例：4",
+        "fu_ph_wage": "例：36000",
+        "fu_btn_submit": "送出",
+        "fu_btn_skip": "跳過，直接回答",
+        "fu_msg_skipped": "（跳過補問，直接回答）",
+        "fu_err_empty": "請至少填寫一項，或按「跳過」",
+        "fu_fmt_hours": "加班 {h} 小時",
+        "fu_fmt_wage": "{wt} {amt} 元",
+    },
+    "English": {
+        "fu_intro": "To calculate your overtime pay accurately, please provide the details below (or skip):",
+        "fu_more": "A few details are still missing — please add them (or skip):",
+        "fu_title": "📝 Additional Details",
+        "fu_round": "Follow-up {n}/{max}",
+        "fu_field_day_type": "Type of day worked",
+        "fu_field_hours": "Overtime hours",
+        "fu_field_wage_type": "Wage type",
+        "fu_field_wage_amount": "Wage amount (NT$)",
+        "fu_opt_平日": "Regular workday (平日)", "fu_opt_休息日": "Rest day (休息日)",
+        "fu_opt_例假日": "Regular day off (例假日)", "fu_opt_國定假日": "National holiday (國定假日)",
+        "fu_opt_月薪": "Monthly", "fu_opt_時薪": "Hourly",
+        "fu_ph_hours": "e.g. 4",
+        "fu_ph_wage": "e.g. 36000",
+        "fu_btn_submit": "Submit",
+        "fu_btn_skip": "Skip, just answer",
+        "fu_msg_skipped": "(Skipped follow-up — please answer directly)",
+        "fu_err_empty": "Please fill in at least one field, or press \"Skip\"",
+        "fu_fmt_hours": "{h} hours of overtime",
+        "fu_fmt_wage": "{wt} wage NT${amt}",
+    },
+    "日本語": {
+        "fu_intro": "残業代を正確に計算するため、以下の情報を補足してください（スキップも可能です）：",
+        "fu_more": "まだ情報が足りません。追加してください（スキップも可能です）：",
+        "fu_title": "📝 補足情報",
+        "fu_round": "追加質問 {n}/{max}",
+        "fu_field_day_type": "残業した日の種類",
+        "fu_field_hours": "残業時間",
+        "fu_field_wage_type": "給与形態",
+        "fu_field_wage_amount": "給与額（台湾ドル）",
+        "fu_opt_平日": "平日", "fu_opt_休息日": "休日（休息日）",
+        "fu_opt_例假日": "法定休日（例假日）", "fu_opt_國定假日": "国の祝日（國定假日）",
+        "fu_opt_月薪": "月給", "fu_opt_時薪": "時給",
+        "fu_ph_hours": "例：4",
+        "fu_ph_wage": "例：36000",
+        "fu_btn_submit": "送信",
+        "fu_btn_skip": "スキップして回答",
+        "fu_msg_skipped": "（追加質問をスキップして回答）",
+        "fu_err_empty": "少なくとも1項目入力するか、「スキップ」を押してください",
+        "fu_fmt_hours": "残業 {h} 時間",
+        "fu_fmt_wage": "{wt} {amt} 台湾ドル",
+    },
+    "한국어": {
+        "fu_intro": "초과근무 수당을 정확히 계산하기 위해 아래 정보를 입력해 주세요 (건너뛰기 가능):",
+        "fu_more": "아직 정보가 부족합니다. 추가로 입력해 주세요 (건너뛰기 가능):",
+        "fu_title": "📝 추가 정보",
+        "fu_round": "추가 질문 {n}/{max}",
+        "fu_field_day_type": "근무한 날의 종류",
+        "fu_field_hours": "초과근무 시간",
+        "fu_field_wage_type": "급여 형태",
+        "fu_field_wage_amount": "급여 금액 (대만달러)",
+        "fu_opt_平日": "평일 (平日)", "fu_opt_休息日": "휴무일 (休息日)",
+        "fu_opt_例假日": "주휴일 (例假日)", "fu_opt_國定假日": "공휴일 (國定假日)",
+        "fu_opt_月薪": "월급", "fu_opt_時薪": "시급",
+        "fu_ph_hours": "예: 4",
+        "fu_ph_wage": "예: 36000",
+        "fu_btn_submit": "제출",
+        "fu_btn_skip": "건너뛰고 바로 답변",
+        "fu_msg_skipped": "(추가 질문을 건너뛰고 바로 답변)",
+        "fu_err_empty": "최소 한 항목을 입력하거나 '건너뛰기'를 누르세요",
+        "fu_fmt_hours": "초과근무 {h}시간",
+        "fu_fmt_wage": "{wt} {amt} 대만달러",
+    },
+    "Bahasa Indonesia": {
+        "fu_intro": "Agar upah lembur dihitung dengan tepat, mohon lengkapi informasi berikut (atau lewati):",
+        "fu_more": "Masih ada informasi yang kurang, mohon lengkapi (atau lewati):",
+        "fu_title": "📝 Informasi Tambahan",
+        "fu_round": "Pertanyaan lanjutan {n}/{max}",
+        "fu_field_day_type": "Jenis hari lembur",
+        "fu_field_hours": "Jumlah jam lembur",
+        "fu_field_wage_type": "Jenis gaji",
+        "fu_field_wage_amount": "Jumlah gaji (NT$)",
+        "fu_opt_平日": "Hari kerja biasa (平日)", "fu_opt_休息日": "Hari istirahat (休息日)",
+        "fu_opt_例假日": "Hari libur wajib (例假日)", "fu_opt_國定假日": "Hari libur nasional (國定假日)",
+        "fu_opt_月薪": "Bulanan", "fu_opt_時薪": "Per jam",
+        "fu_ph_hours": "contoh: 4",
+        "fu_ph_wage": "contoh: 36000",
+        "fu_btn_submit": "Kirim",
+        "fu_btn_skip": "Lewati, langsung jawab",
+        "fu_msg_skipped": "(Pertanyaan lanjutan dilewati — langsung jawab)",
+        "fu_err_empty": "Isi minimal satu kolom, atau tekan \"Lewati\"",
+        "fu_fmt_hours": "lembur {h} jam",
+        "fu_fmt_wage": "gaji {wt} NT${amt}",
+    },
+    "Tiếng Việt": {
+        "fu_intro": "Để tính tiền làm thêm giờ chính xác, vui lòng bổ sung thông tin dưới đây (hoặc bỏ qua):",
+        "fu_more": "Vẫn còn thiếu thông tin, vui lòng bổ sung (hoặc bỏ qua):",
+        "fu_title": "📝 Thông tin bổ sung",
+        "fu_round": "Câu hỏi bổ sung {n}/{max}",
+        "fu_field_day_type": "Loại ngày làm thêm",
+        "fu_field_hours": "Số giờ làm thêm",
+        "fu_field_wage_type": "Hình thức lương",
+        "fu_field_wage_amount": "Mức lương (Đài tệ)",
+        "fu_opt_平日": "Ngày thường (平日)", "fu_opt_休息日": "Ngày nghỉ (休息日)",
+        "fu_opt_例假日": "Ngày nghỉ bắt buộc (例假日)", "fu_opt_國定假日": "Ngày lễ quốc gia (國定假日)",
+        "fu_opt_月薪": "Lương tháng", "fu_opt_時薪": "Lương giờ",
+        "fu_ph_hours": "VD: 4",
+        "fu_ph_wage": "VD: 36000",
+        "fu_btn_submit": "Gửi",
+        "fu_btn_skip": "Bỏ qua, trả lời luôn",
+        "fu_msg_skipped": "(Bỏ qua câu hỏi bổ sung — trả lời luôn)",
+        "fu_err_empty": "Vui lòng điền ít nhất một mục, hoặc nhấn \"Bỏ qua\"",
+        "fu_fmt_hours": "làm thêm {h} giờ",
+        "fu_fmt_wage": "{wt} {amt} Đài tệ",
+    },
+    "Filipino": {
+        "fu_intro": "Para tumpak na makalkula ang overtime pay, pakidagdag ang impormasyon sa ibaba (o laktawan):",
+        "fu_more": "May kulang pang impormasyon, pakidagdag (o laktawan):",
+        "fu_title": "📝 Karagdagang Impormasyon",
+        "fu_round": "Follow-up {n}/{max}",
+        "fu_field_day_type": "Uri ng araw ng overtime",
+        "fu_field_hours": "Bilang ng oras ng overtime",
+        "fu_field_wage_type": "Uri ng sahod",
+        "fu_field_wage_amount": "Halaga ng sahod (NT$)",
+        "fu_opt_平日": "Karaniwang araw (平日)", "fu_opt_休息日": "Rest day (休息日)",
+        "fu_opt_例假日": "Regular day off (例假日)", "fu_opt_國定假日": "National holiday (國定假日)",
+        "fu_opt_月薪": "Buwanan", "fu_opt_時薪": "Kada oras",
+        "fu_ph_hours": "hal.: 4",
+        "fu_ph_wage": "hal.: 36000",
+        "fu_btn_submit": "Ipadala",
+        "fu_btn_skip": "Laktawan, sagutin na",
+        "fu_msg_skipped": "(Nilaktawan ang follow-up — sagutin na)",
+        "fu_err_empty": "Punan ang kahit isang field, o pindutin ang \"Laktawan\"",
+        "fu_fmt_hours": "{h} oras na overtime",
+        "fu_fmt_wage": "{wt} na sahod NT${amt}",
+    },
+}
+for _lang, _d in _FOLLOWUP.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# ==========================================
+# 串流錯誤處理（todo 第 3 項）
+# ==========================================
+_STREAM = {
+    "繁體中文":        {"err_stream_interrupted": "回答中斷（{err}），請按「重新產生」或再問一次。", "err_empty_answer": "這次沒有產生回答，請按「重新產生」或換個方式提問。", "btn_retry": "🔁 重新產生"},
+    "English":         {"err_stream_interrupted": "The answer was interrupted ({err}). Press \"Regenerate\" or ask again.", "err_empty_answer": "No answer was generated. Press \"Regenerate\" or rephrase your question.", "btn_retry": "🔁 Regenerate"},
+    "日本語":          {"err_stream_interrupted": "回答が中断されました（{err}）。「再生成」を押すか、もう一度質問してください。", "err_empty_answer": "回答が生成されませんでした。「再生成」を押すか、質問を言い換えてください。", "btn_retry": "🔁 再生成"},
+    "한국어":          {"err_stream_interrupted": "답변이 중단되었습니다({err}). '다시 생성'을 누르거나 다시 질문해 주세요.", "err_empty_answer": "답변이 생성되지 않았습니다. '다시 생성'을 누르거나 질문을 바꿔 보세요.", "btn_retry": "🔁 다시 생성"},
+    "Bahasa Indonesia": {"err_stream_interrupted": "Jawaban terputus ({err}). Tekan \"Buat ulang\" atau tanyakan lagi.", "err_empty_answer": "Tidak ada jawaban yang dihasilkan. Tekan \"Buat ulang\" atau ubah pertanyaan Anda.", "btn_retry": "🔁 Buat ulang"},
+    "Tiếng Việt":      {"err_stream_interrupted": "Câu trả lời bị gián đoạn ({err}). Nhấn \"Tạo lại\" hoặc hỏi lại.", "err_empty_answer": "Không tạo được câu trả lời. Nhấn \"Tạo lại\" hoặc đặt câu hỏi khác.", "btn_retry": "🔁 Tạo lại"},
+    "Filipino":        {"err_stream_interrupted": "Naputol ang sagot ({err}). Pindutin ang \"Gumawa muli\" o magtanong ulit.", "err_empty_answer": "Walang nabuong sagot. Pindutin ang \"Gumawa muli\" o baguhin ang tanong.", "btn_retry": "🔁 Gumawa muli"},
+}
+for _lang, _d in _STREAM.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# ==========================================
+# 引用驗證（todo 第 4 項）
+# ==========================================
+_CITE = {
+    "繁體中文":        {"cite_warn_invalid": "**以下引用在資料庫中找不到，可能有誤，請自行查證：**", "cite_warn_unverifiable": "以下法規不在本系統資料庫範圍內，無法驗證，請自行查證："},
+    "English":         {"cite_warn_invalid": "**The following citations were not found in our database and may be incorrect. Please verify them yourself:**", "cite_warn_unverifiable": "The following laws are outside this system's database and could not be verified:"},
+    "日本語":          {"cite_warn_invalid": "**以下の引用はデータベースに見つかりませんでした。誤りの可能性があるため、ご自身で確認してください：**", "cite_warn_unverifiable": "以下の法令は本システムのデータベース対象外のため、検証できませんでした："},
+    "한국어":          {"cite_warn_invalid": "**다음 인용은 데이터베이스에서 찾을 수 없어 오류일 수 있습니다. 직접 확인해 주세요:**", "cite_warn_unverifiable": "다음 법규는 본 시스템의 데이터베이스 범위 밖이라 검증할 수 없습니다:"},
+    "Bahasa Indonesia": {"cite_warn_invalid": "**Kutipan berikut tidak ditemukan di basis data dan mungkin keliru. Silakan periksa sendiri:**", "cite_warn_unverifiable": "Peraturan berikut berada di luar basis data sistem ini dan tidak dapat diverifikasi:"},
+    "Tiếng Việt":      {"cite_warn_invalid": "**Các trích dẫn sau không có trong cơ sở dữ liệu và có thể sai. Vui lòng tự kiểm tra:**", "cite_warn_unverifiable": "Các văn bản luật sau nằm ngoài cơ sở dữ liệu của hệ thống, không thể kiểm chứng:"},
+    "Filipino":        {"cite_warn_invalid": "**Hindi nakita sa database ang mga sumusunod na sanggunian at maaaring mali. Pakisuri mismo:**", "cite_warn_unverifiable": "Ang mga sumusunod na batas ay wala sa saklaw ng database ng sistemang ito at hindi ma-verify:"},
+}
+for _lang, _d in _CITE.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# ==========================================
+# 固定回答版面（todo 第 5 項）：小節標題、轉介、免責、超出範圍
+# ==========================================
+_LAYOUT = {
+    "繁體中文": {
+        "sec_conclusion": "📌 結論與做法", "sec_legal_basis": "📖 法條依據", "sec_out_of_scope": "🚧 超出本系統範圍",
+        "out_of_scope_msg": "此問題不在本系統目前的資料範圍內（勞動基準法與施行細則），建議洽詢下列管道。",
+        "ref_title": "如需進一步協助，可洽詢：", "ref_website": "官方網站",
+        "ref_1955_name": "1955 勞工諮詢專線", "ref_mol_name": "勞動部", "ref_tpe_name": "臺北市勞動局",
+        "ref_ntpc_name": "新北市勞工局", "ref_laf_name": "法律扶助基金會",
+        "disclaimer": "※ 本回答僅供參考，不構成法律意見；實際權益請以主管機關或專業律師意見為準。",
+    },
+    "English": {
+        "sec_conclusion": "📌 Conclusion & What to Do", "sec_legal_basis": "📖 Legal Basis", "sec_out_of_scope": "🚧 Outside This System's Scope",
+        "out_of_scope_msg": "This question is outside the current scope of this system (Labor Standards Act and its Enforcement Rules). Please contact one of the channels below.",
+        "ref_title": "For further help, you can contact:", "ref_website": "Official website",
+        "ref_1955_name": "1955 Labor Consultation Hotline", "ref_mol_name": "Ministry of Labor", "ref_tpe_name": "Taipei City Department of Labor",
+        "ref_ntpc_name": "New Taipei City Labor Affairs Department", "ref_laf_name": "Legal Aid Foundation",
+        "disclaimer": "※ This answer is for reference only and does not constitute legal advice. Please rely on the competent authority or a qualified lawyer for your actual rights.",
+    },
+    "日本語": {
+        "sec_conclusion": "📌 結論と対応", "sec_legal_basis": "📖 法的根拠", "sec_out_of_scope": "🚧 本システムの対象外",
+        "out_of_scope_msg": "このご質問は本システムの現在の対象範囲（労働基準法および施行細則）外です。以下の窓口にご相談ください。",
+        "ref_title": "さらに相談が必要な場合は、以下へお問い合わせください：", "ref_website": "公式サイト",
+        "ref_1955_name": "1955 労働相談ホットライン", "ref_mol_name": "労働部", "ref_tpe_name": "台北市労働局",
+        "ref_ntpc_name": "新北市労工局", "ref_laf_name": "法律扶助基金会",
+        "disclaimer": "※ 本回答は参考情報であり、法的助言ではありません。実際の権利については主管機関または弁護士にご確認ください。",
+    },
+    "한국어": {
+        "sec_conclusion": "📌 결론 및 대응 방법", "sec_legal_basis": "📖 법적 근거", "sec_out_of_scope": "🚧 본 시스템 범위 밖",
+        "out_of_scope_msg": "이 질문은 본 시스템의 현재 범위(근로기준법 및 시행세칙)를 벗어납니다. 아래 기관에 문의해 주세요.",
+        "ref_title": "추가 도움이 필요하면 다음으로 문의하세요:", "ref_website": "공식 웹사이트",
+        "ref_1955_name": "1955 노동 상담 전화", "ref_mol_name": "노동부", "ref_tpe_name": "타이베이시 노동국",
+        "ref_ntpc_name": "신베이시 노공국", "ref_laf_name": "법률구조재단",
+        "disclaimer": "※ 본 답변은 참고용이며 법률 자문이 아닙니다. 실제 권리는 주무 기관이나 변호사의 의견을 따르세요.",
+    },
+    "Bahasa Indonesia": {
+        "sec_conclusion": "📌 Kesimpulan & Langkah", "sec_legal_basis": "📖 Dasar Hukum", "sec_out_of_scope": "🚧 Di Luar Cakupan Sistem",
+        "out_of_scope_msg": "Pertanyaan ini di luar cakupan sistem saat ini (Undang-Undang Standar Ketenagakerjaan dan peraturan pelaksanaannya). Silakan hubungi saluran di bawah.",
+        "ref_title": "Untuk bantuan lebih lanjut, hubungi:", "ref_website": "Situs resmi",
+        "ref_1955_name": "Hotline Konsultasi Tenaga Kerja 1955", "ref_mol_name": "Kementerian Tenaga Kerja", "ref_tpe_name": "Dinas Tenaga Kerja Kota Taipei",
+        "ref_ntpc_name": "Dinas Tenaga Kerja Kota New Taipei", "ref_laf_name": "Yayasan Bantuan Hukum",
+        "disclaimer": "※ Jawaban ini hanya sebagai referensi dan bukan nasihat hukum. Untuk hak Anda yang sebenarnya, ikuti pendapat instansi berwenang atau pengacara.",
+    },
+    "Tiếng Việt": {
+        "sec_conclusion": "📌 Kết luận & Cách làm", "sec_legal_basis": "📖 Căn cứ pháp lý", "sec_out_of_scope": "🚧 Ngoài phạm vi hệ thống",
+        "out_of_scope_msg": "Câu hỏi này nằm ngoài phạm vi hiện tại của hệ thống (Luật Tiêu chuẩn Lao động và Quy định thi hành). Vui lòng liên hệ các kênh dưới đây.",
+        "ref_title": "Nếu cần hỗ trợ thêm, có thể liên hệ:", "ref_website": "Trang web chính thức",
+        "ref_1955_name": "Đường dây tư vấn lao động 1955", "ref_mol_name": "Bộ Lao động", "ref_tpe_name": "Cục Lao động thành phố Đài Bắc",
+        "ref_ntpc_name": "Cục Lao động thành phố Tân Bắc", "ref_laf_name": "Quỹ Trợ giúp Pháp lý",
+        "disclaimer": "※ Câu trả lời chỉ mang tính tham khảo, không phải ý kiến pháp lý. Quyền lợi thực tế xin theo ý kiến cơ quan chức năng hoặc luật sư.",
+    },
+    "Filipino": {
+        "sec_conclusion": "📌 Konklusyon at Gagawin", "sec_legal_basis": "📖 Legal na Batayan", "sec_out_of_scope": "🚧 Labas sa Saklaw ng Sistema",
+        "out_of_scope_msg": "Ang tanong na ito ay labas sa kasalukuyang saklaw ng sistema (Labor Standards Act at Enforcement Rules nito). Makipag-ugnayan sa mga channel sa ibaba.",
+        "ref_title": "Para sa karagdagang tulong, makipag-ugnayan sa:", "ref_website": "Opisyal na website",
+        "ref_1955_name": "1955 Labor Consultation Hotline", "ref_mol_name": "Ministry of Labor", "ref_tpe_name": "Taipei City Department of Labor",
+        "ref_ntpc_name": "New Taipei City Labor Affairs Department", "ref_laf_name": "Legal Aid Foundation",
+        "disclaimer": "※ Ang sagot na ito ay para sa sanggunian lamang at hindi legal na payo. Para sa iyong aktwal na karapatan, sumangguni sa kinauukulang ahensya o abogado.",
+    },
+}
+for _lang, _d in _LAYOUT.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# 超出範圍轉介：律師（todo 第 6 項）
+for _lang, _v in {'繁體中文': '執業律師（可透過法律扶助基金會或各地律師公會轉介）', 'English': 'A practicing lawyer (referrals available via the Legal Aid Foundation or local bar associations)', '日本語': '弁護士（法律扶助基金会または各地の弁護士会から紹介を受けられます）', '한국어': '변호사 (법률구조재단 또는 각 지역 변호사회를 통해 소개 가능)', 'Bahasa Indonesia': 'Pengacara (rujukan melalui Yayasan Bantuan Hukum atau asosiasi advokat setempat)', 'Tiếng Việt': 'Luật sư (có thể được giới thiệu qua Quỹ Trợ giúp Pháp lý hoặc đoàn luật sư địa phương)', 'Filipino': 'Abogado (maaaring ma-refer sa pamamagitan ng Legal Aid Foundation o lokal na bar association)'}.items():
+    UI[_lang]["ref_lawyer_name"] = _v
+del _lang, _v
+
+
+# ==========================================
+# 相似案例卡片（todo 第 7 項）
+# ==========================================
+_CASES = {
+    "繁體中文": {"btn_hide_cases": "收起", "case_type_judgment": "⚖️ 判決", "case_type_interpretation": "📜 函釋", "case_type_qa": "💬 勞動部問答", "case_type_local": "🏛️ 勞動局案例", "case_type_other": "📄 資料",
+              "label_source": "來源", "label_date": "日期", "label_similarity": "相似度", "btn_show_full_text": "顯示全文"},
+    "English": {"btn_hide_cases": "Hide", "case_type_judgment": "⚖️ Judgment", "case_type_interpretation": "📜 Official interpretation", "case_type_qa": "💬 MOL Q&A", "case_type_local": "🏛️ Local labor bureau case", "case_type_other": "📄 Document",
+             "label_source": "Source", "label_date": "Date", "label_similarity": "Similarity", "btn_show_full_text": "Show full text (Chinese)"},
+    "日本語": {"btn_hide_cases": "閉じる", "case_type_judgment": "⚖️ 判決", "case_type_interpretation": "📜 行政解釈（函釋）", "case_type_qa": "💬 労働部Q&A", "case_type_local": "🏛️ 労働局の事例", "case_type_other": "📄 資料",
+            "label_source": "出典", "label_date": "日付", "label_similarity": "類似度", "btn_show_full_text": "全文を表示（中国語）"},
+    "한국어": {"btn_hide_cases": "접기", "case_type_judgment": "⚖️ 판결", "case_type_interpretation": "📜 행정해석(函釋)", "case_type_qa": "💬 노동부 Q&A", "case_type_local": "🏛️ 노동국 사례", "case_type_other": "📄 자료",
+            "label_source": "출처", "label_date": "날짜", "label_similarity": "유사도", "btn_show_full_text": "전문 보기 (중국어)"},
+    "Bahasa Indonesia": {"btn_hide_cases": "Tutup", "case_type_judgment": "⚖️ Putusan", "case_type_interpretation": "📜 Interpretasi resmi", "case_type_qa": "💬 Tanya-jawab Kemnaker", "case_type_local": "🏛️ Kasus dinas tenaga kerja", "case_type_other": "📄 Dokumen",
+                         "label_source": "Sumber", "label_date": "Tanggal", "label_similarity": "Kemiripan", "btn_show_full_text": "Tampilkan teks lengkap (Mandarin)"},
+    "Tiếng Việt": {"btn_hide_cases": "Thu gọn", "case_type_judgment": "⚖️ Bản án", "case_type_interpretation": "📜 Công văn giải thích", "case_type_qa": "💬 Hỏi đáp Bộ Lao động", "case_type_local": "🏛️ Vụ việc Cục Lao động", "case_type_other": "📄 Tài liệu",
+                   "label_source": "Nguồn", "label_date": "Ngày", "label_similarity": "Độ tương đồng", "btn_show_full_text": "Xem toàn văn (tiếng Trung)"},
+    "Filipino": {"btn_hide_cases": "Itago", "case_type_judgment": "⚖️ Desisyon ng korte", "case_type_interpretation": "📜 Opisyal na interpretasyon", "case_type_qa": "💬 Q&A ng Ministry of Labor", "case_type_local": "🏛️ Kaso ng lokal na labor bureau", "case_type_other": "📄 Dokumento",
+                 "label_source": "Pinagmulan", "label_date": "Petsa", "label_similarity": "Pagkakatulad", "btn_show_full_text": "Ipakita ang buong teksto (Chinese)"},
+}
+for _lang, _d in _CASES.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# ==========================================
+# 法條與案例查詢頁（todo 第 8 項）
+# ==========================================
+_SEARCH = {
+    "繁體中文": {
+        "btn_open_search": "🔎 法條／案例查詢", "btn_back_to_chat": "💬 回到諮詢",
+        "search_title": "🔎 法條與案例查詢", "search_subtitle": "輸入關鍵字、一句話或條號（例：第 24 條），直接查詢法條、判決、函釋與問答。",
+        "search_input_label": "關鍵字或問題", "search_placeholder": "例：資遣費、休息日加班、第 24 條",
+        "search_scope_label": "範圍", "search_scope_all": "全部", "search_scope_law": "法條", "search_scope_case": "案例",
+        "search_k_label": "顯示筆數", "btn_search": "🔎 搜尋",
+        "search_result_count": "共 {n} 筆結果", "search_no_results": "找不到相關結果。",
+    },
+    "English": {
+        "btn_open_search": "🔎 Law & Case Search", "btn_back_to_chat": "💬 Back to Consultation",
+        "search_title": "🔎 Law & Case Search", "search_subtitle": "Enter keywords, a sentence, or an article number (e.g. Article 24 / 第 24 條) to search laws, judgments, interpretations and Q&A.",
+        "search_input_label": "Keywords or question", "search_placeholder": "e.g. severance pay (資遣費), rest day overtime, 第 24 條",
+        "search_scope_label": "Scope", "search_scope_all": "All", "search_scope_law": "Laws", "search_scope_case": "Cases",
+        "search_k_label": "Number of results", "btn_search": "🔎 Search",
+        "search_result_count": "{n} result(s)", "search_no_results": "No relevant results found.",
+    },
+    "日本語": {
+        "btn_open_search": "🔎 法令・事例検索", "btn_back_to_chat": "💬 相談に戻る",
+        "search_title": "🔎 法令・事例検索", "search_subtitle": "キーワード、文章、または条番号（例：第 24 條）を入力して、法令・判決・行政解釈・Q&Aを検索できます。",
+        "search_input_label": "キーワードまたは質問", "search_placeholder": "例：資遣費、休息日 残業、第 24 條",
+        "search_scope_label": "範囲", "search_scope_all": "すべて", "search_scope_law": "法令", "search_scope_case": "事例",
+        "search_k_label": "表示件数", "btn_search": "🔎 検索",
+        "search_result_count": "{n} 件の結果", "search_no_results": "関連する結果が見つかりませんでした。",
+    },
+    "한국어": {
+        "btn_open_search": "🔎 법조문·사례 검색", "btn_back_to_chat": "💬 상담으로 돌아가기",
+        "search_title": "🔎 법조문·사례 검색", "search_subtitle": "키워드, 문장 또는 조항 번호(예: 第 24 條)를 입력해 법조문, 판결, 행정해석, Q&A를 검색하세요.",
+        "search_input_label": "키워드 또는 질문", "search_placeholder": "예: 資遣費, 休息日 초과근무, 第 24 條",
+        "search_scope_label": "범위", "search_scope_all": "전체", "search_scope_law": "법조문", "search_scope_case": "사례",
+        "search_k_label": "표시 개수", "btn_search": "🔎 검색",
+        "search_result_count": "결과 {n}건", "search_no_results": "관련 결과를 찾을 수 없습니다.",
+    },
+    "Bahasa Indonesia": {
+        "btn_open_search": "🔎 Cari Pasal & Kasus", "btn_back_to_chat": "💬 Kembali ke Konsultasi",
+        "search_title": "🔎 Cari Pasal & Kasus", "search_subtitle": "Masukkan kata kunci, kalimat, atau nomor pasal (mis. 第 24 條) untuk mencari pasal, putusan, interpretasi, dan tanya-jawab.",
+        "search_input_label": "Kata kunci atau pertanyaan", "search_placeholder": "mis. pesangon (資遣費), lembur hari istirahat, 第 24 條",
+        "search_scope_label": "Cakupan", "search_scope_all": "Semua", "search_scope_law": "Pasal", "search_scope_case": "Kasus",
+        "search_k_label": "Jumlah hasil", "btn_search": "🔎 Cari",
+        "search_result_count": "{n} hasil", "search_no_results": "Tidak ditemukan hasil yang relevan.",
+    },
+    "Tiếng Việt": {
+        "btn_open_search": "🔎 Tra cứu điều luật & vụ việc", "btn_back_to_chat": "💬 Quay lại tư vấn",
+        "search_title": "🔎 Tra cứu điều luật & vụ việc", "search_subtitle": "Nhập từ khóa, một câu hoặc số điều (VD: 第 24 條) để tra cứu điều luật, bản án, công văn và hỏi đáp.",
+        "search_input_label": "Từ khóa hoặc câu hỏi", "search_placeholder": "VD: trợ cấp thôi việc (資遣費), làm thêm ngày nghỉ, 第 24 條",
+        "search_scope_label": "Phạm vi", "search_scope_all": "Tất cả", "search_scope_law": "Điều luật", "search_scope_case": "Vụ việc",
+        "search_k_label": "Số kết quả", "btn_search": "🔎 Tìm kiếm",
+        "search_result_count": "{n} kết quả", "search_no_results": "Không tìm thấy kết quả phù hợp.",
+    },
+    "Filipino": {
+        "btn_open_search": "🔎 Maghanap ng Batas at Kaso", "btn_back_to_chat": "💬 Bumalik sa Konsultasyon",
+        "search_title": "🔎 Maghanap ng Batas at Kaso", "search_subtitle": "Maglagay ng keyword, pangungusap, o numero ng artikulo (hal. 第 24 條) para maghanap ng batas, desisyon, interpretasyon at Q&A.",
+        "search_input_label": "Keyword o tanong", "search_placeholder": "hal. severance pay (資遣費), overtime sa rest day, 第 24 條",
+        "search_scope_label": "Saklaw", "search_scope_all": "Lahat", "search_scope_law": "Batas", "search_scope_case": "Kaso",
+        "search_k_label": "Bilang ng resulta", "btn_search": "🔎 Maghanap",
+        "search_result_count": "{n} resulta", "search_no_results": "Walang nakitang kaugnay na resulta.",
+    },
+}
+for _lang, _d in _SEARCH.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# ==========================================
+# 搜尋結果卡片（todo 第 9 項）
+# ==========================================
+_SEARCH_RESULT = {
+    "繁體中文": {"case_type_law": "📘 法條", "search_exact_hit": "條號精準命中", "search_no_results_tip": "建議：換個關鍵字、縮短句子、改用條號（例：第 24 條），或把範圍改成「全部」。"},
+    "English": {"case_type_law": "📘 Law article", "search_exact_hit": "Exact article match", "search_no_results_tip": "Tip: try other keywords, a shorter phrase, an article number (e.g. 第 24 條), or set the scope to \"All\". Chinese keywords work best."},
+    "日本語": {"case_type_law": "📘 条文", "search_exact_hit": "条番号に完全一致", "search_no_results_tip": "ヒント：別のキーワード、短い語句、条番号（例：第 24 條）を試すか、範囲を「すべて」にしてください。中国語のキーワードが最も効果的です。"},
+    "한국어": {"case_type_law": "📘 법조문", "search_exact_hit": "조항 번호 정확히 일치", "search_no_results_tip": "팁: 다른 키워드, 짧은 문구, 조항 번호(예: 第 24 條)를 사용하거나 범위를 '전체'로 바꿔 보세요. 중국어 키워드가 가장 잘 검색됩니다."},
+    "Bahasa Indonesia": {"case_type_law": "📘 Pasal", "search_exact_hit": "Nomor pasal cocok persis", "search_no_results_tip": "Tips: coba kata kunci lain, frasa lebih pendek, nomor pasal (mis. 第 24 條), atau ubah cakupan ke \"Semua\". Kata kunci Mandarin paling efektif."},
+    "Tiếng Việt": {"case_type_law": "📘 Điều luật", "search_exact_hit": "Khớp chính xác số điều", "search_no_results_tip": "Gợi ý: thử từ khóa khác, cụm từ ngắn hơn, số điều (VD: 第 24 條), hoặc đổi phạm vi thành \"Tất cả\". Từ khóa tiếng Trung cho kết quả tốt nhất."},
+    "Filipino": {"case_type_law": "📘 Artikulo ng batas", "search_exact_hit": "Eksaktong tugma ng artikulo", "search_no_results_tip": "Tip: subukan ang ibang keyword, mas maikling parirala, numero ng artikulo (hal. 第 24 條), o gawing \"Lahat\" ang saklaw. Pinakamainam ang Chinese na keyword."},
+}
+for _lang, _d in _SEARCH_RESULT.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# ==========================================
+# 處理中提示（todo 第 10 項）
+# ==========================================
+_BUSY = {
+    "繁體中文": {"chat_input_busy": "⏳ 回答產生中，請稍候…", "stage_retrieving": "🔍 分析問題、檢索法條與案例…", "stage_retrieving_detail": "正在比對勞動基準法、施行細則與相關案例。", "stage_generating": "✍️ 產生回答中…", "stage_done": "✅ 完成", "stage_error": "⚠️ 發生錯誤"},
+    "English": {"chat_input_busy": "⏳ Generating the answer, please wait…", "stage_retrieving": "🔍 Analyzing your question and searching laws & cases…", "stage_retrieving_detail": "Matching against the Labor Standards Act, its Enforcement Rules, and related cases.", "stage_generating": "✍️ Writing the answer…", "stage_done": "✅ Done", "stage_error": "⚠️ An error occurred"},
+    "日本語": {"chat_input_busy": "⏳ 回答を作成中です。お待ちください…", "stage_retrieving": "🔍 質問を分析し、法令と事例を検索中…", "stage_retrieving_detail": "労働基準法・施行細則・関連事例と照合しています。", "stage_generating": "✍️ 回答を作成中…", "stage_done": "✅ 完了", "stage_error": "⚠️ エラーが発生しました"},
+    "한국어": {"chat_input_busy": "⏳ 답변을 생성하는 중입니다. 잠시만 기다려 주세요…", "stage_retrieving": "🔍 질문 분석 및 법조문·사례 검색 중…", "stage_retrieving_detail": "근로기준법, 시행세칙 및 관련 사례와 대조하고 있습니다.", "stage_generating": "✍️ 답변 작성 중…", "stage_done": "✅ 완료", "stage_error": "⚠️ 오류가 발생했습니다"},
+    "Bahasa Indonesia": {"chat_input_busy": "⏳ Jawaban sedang dibuat, mohon tunggu…", "stage_retrieving": "🔍 Menganalisis pertanyaan dan mencari pasal & kasus…", "stage_retrieving_detail": "Mencocokkan dengan UU Standar Ketenagakerjaan, peraturan pelaksanaannya, dan kasus terkait.", "stage_generating": "✍️ Menulis jawaban…", "stage_done": "✅ Selesai", "stage_error": "⚠️ Terjadi kesalahan"},
+    "Tiếng Việt": {"chat_input_busy": "⏳ Đang tạo câu trả lời, vui lòng chờ…", "stage_retrieving": "🔍 Đang phân tích câu hỏi và tra cứu điều luật, vụ việc…", "stage_retrieving_detail": "Đang đối chiếu với Luật Tiêu chuẩn Lao động, quy định thi hành và các vụ việc liên quan.", "stage_generating": "✍️ Đang viết câu trả lời…", "stage_done": "✅ Hoàn tất", "stage_error": "⚠️ Đã xảy ra lỗi"},
+    "Filipino": {"chat_input_busy": "⏳ Binubuo ang sagot, pakihintay…", "stage_retrieving": "🔍 Sinusuri ang tanong at naghahanap ng batas at kaso…", "stage_retrieving_detail": "Inihahambing sa Labor Standards Act, Enforcement Rules nito, at mga kaugnay na kaso.", "stage_generating": "✍️ Isinusulat ang sagot…", "stage_done": "✅ Tapos na", "stage_error": "⚠️ Nagkaroon ng error"},
+}
+for _lang, _d in _BUSY.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# ==========================================
+# 查詢頁：資料來源切換＋免費瀏覽器搜尋
+# ==========================================
+_SRC = {
+    "繁體中文": {"search_source_label": "資料來源", "search_source_local": "本機關鍵字", "search_source_backend": "後端正式檢索",
+              "search_source_help": "本機關鍵字：不需後端，用資料檔比對字詞。後端正式檢索：用向量資料庫（需已載入索引，測試模式不可用）。",
+              "search_backend_unavailable": "後端檢索目前無法使用（測試模式或索引未載入），已改用本機關鍵字搜尋。",
+              "search_used_source": "本次使用：{src}", "search_web_label": "🌐 在瀏覽器新分頁搜尋（免費，不經過本系統）：",
+              "search_web_google": "Google", "search_web_moj": "全國法規資料庫", "search_web_mol": "勞動部", "search_web_judicial": "司法院"},
+    "English": {"search_source_label": "Data source", "search_source_local": "Local keywords", "search_source_backend": "Backend retrieval",
+             "search_source_help": "Local keywords: no backend needed, matches words in the data files. Backend retrieval: uses the vector database (index must be loaded; unavailable in test mode).",
+             "search_backend_unavailable": "Backend retrieval is unavailable (test mode or index not loaded). Used local keyword search instead.",
+             "search_used_source": "Source used: {src}", "search_web_label": "🌐 Search in a new browser tab (free, outside this system):",
+             "search_web_google": "Google", "search_web_moj": "Laws & Regulations Database", "search_web_mol": "Ministry of Labor", "search_web_judicial": "Judicial Yuan"},
+    "日本語": {"search_source_label": "データソース", "search_source_local": "ローカルキーワード", "search_source_backend": "バックエンド検索",
+            "search_source_help": "ローカルキーワード：バックエンド不要、データファイルの語句を照合。バックエンド検索：ベクトルDBを使用（索引の読み込みが必要、テストモードでは不可）。",
+            "search_backend_unavailable": "バックエンド検索は現在利用できません（テストモードまたは索引未読み込み）。ローカルキーワード検索を使用しました。",
+            "search_used_source": "使用したソース：{src}", "search_web_label": "🌐 ブラウザの新しいタブで検索（無料・本システム外）：",
+            "search_web_google": "Google", "search_web_moj": "全国法規データベース", "search_web_mol": "労働部", "search_web_judicial": "司法院"},
+    "한국어": {"search_source_label": "데이터 출처", "search_source_local": "로컬 키워드", "search_source_backend": "백엔드 검색",
+            "search_source_help": "로컬 키워드: 백엔드 없이 데이터 파일의 단어를 비교합니다. 백엔드 검색: 벡터 DB 사용(인덱스 로드 필요, 테스트 모드에서는 불가).",
+            "search_backend_unavailable": "백엔드 검색을 사용할 수 없어(테스트 모드 또는 인덱스 미로드) 로컬 키워드 검색을 사용했습니다.",
+            "search_used_source": "사용한 출처: {src}", "search_web_label": "🌐 브라우저 새 탭에서 검색 (무료, 본 시스템 외부):",
+            "search_web_google": "Google", "search_web_moj": "전국 법규 데이터베이스", "search_web_mol": "노동부", "search_web_judicial": "사법원"},
+    "Bahasa Indonesia": {"search_source_label": "Sumber data", "search_source_local": "Kata kunci lokal", "search_source_backend": "Pencarian backend",
+                         "search_source_help": "Kata kunci lokal: tanpa backend, mencocokkan kata di file data. Pencarian backend: memakai basis data vektor (indeks harus dimuat; tidak tersedia di mode uji).",
+                         "search_backend_unavailable": "Pencarian backend tidak tersedia (mode uji atau indeks belum dimuat). Menggunakan pencarian kata kunci lokal.",
+                         "search_used_source": "Sumber yang dipakai: {src}", "search_web_label": "🌐 Cari di tab browser baru (gratis, di luar sistem ini):",
+                         "search_web_google": "Google", "search_web_moj": "Basis Data Hukum Nasional", "search_web_mol": "Kementerian Tenaga Kerja", "search_web_judicial": "Judicial Yuan"},
+    "Tiếng Việt": {"search_source_label": "Nguồn dữ liệu", "search_source_local": "Từ khóa cục bộ", "search_source_backend": "Truy xuất backend",
+                   "search_source_help": "Từ khóa cục bộ: không cần backend, so khớp từ trong tệp dữ liệu. Truy xuất backend: dùng cơ sở dữ liệu vector (cần tải chỉ mục; không dùng được ở chế độ thử).",
+                   "search_backend_unavailable": "Không dùng được truy xuất backend (chế độ thử hoặc chưa tải chỉ mục). Đã chuyển sang tìm theo từ khóa cục bộ.",
+                   "search_used_source": "Nguồn đã dùng: {src}", "search_web_label": "🌐 Tìm trong tab trình duyệt mới (miễn phí, ngoài hệ thống):",
+                   "search_web_google": "Google", "search_web_moj": "CSDL Pháp luật Quốc gia", "search_web_mol": "Bộ Lao động", "search_web_judicial": "Tư pháp viện"},
+    "Filipino": {"search_source_label": "Pinagmulan ng data", "search_source_local": "Lokal na keyword", "search_source_backend": "Backend retrieval",
+                 "search_source_help": "Lokal na keyword: walang backend, tinutugma ang mga salita sa data file. Backend retrieval: gumagamit ng vector database (kailangang naka-load ang index; hindi available sa test mode).",
+                 "search_backend_unavailable": "Hindi available ang backend retrieval (test mode o hindi naka-load ang index). Ginamit ang lokal na keyword search.",
+                 "search_used_source": "Ginamit na pinagmulan: {src}", "search_web_label": "🌐 Maghanap sa bagong browser tab (libre, labas sa sistemang ito):",
+                 "search_web_google": "Google", "search_web_moj": "Laws & Regulations Database", "search_web_mol": "Ministry of Labor", "search_web_judicial": "Judicial Yuan"},
+}
+for _lang, _d in _SRC.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# 查詢頁：網路搜尋來源（DuckDuckGo，限定政府網站）
+_WEBSRC = {
+    "繁體中文": {"search_source_web": "網路搜尋（政府網站）", "case_type_web": "🌐 網頁", "search_web_unavailable": "網路搜尋目前無法使用（{err}），已改用本機關鍵字搜尋。若是第一次使用，請先安裝 ddgs 套件。"},
+    "English": {"search_source_web": "Web search (gov sites)", "case_type_web": "🌐 Web page", "search_web_unavailable": "Web search is unavailable ({err}). Used local keyword search instead. If this is the first use, install the ddgs package."},
+    "日本語": {"search_source_web": "ウェブ検索（政府サイト）", "case_type_web": "🌐 ウェブページ", "search_web_unavailable": "ウェブ検索は現在利用できません（{err}）。ローカルキーワード検索を使用しました。初回の場合は ddgs パッケージをインストールしてください。"},
+    "한국어": {"search_source_web": "웹 검색(정부 사이트)", "case_type_web": "🌐 웹페이지", "search_web_unavailable": "웹 검색을 사용할 수 없어({err}) 로컬 키워드 검색을 사용했습니다. 처음이라면 ddgs 패키지를 설치하세요."},
+    "Bahasa Indonesia": {"search_source_web": "Pencarian web (situs pemerintah)", "case_type_web": "🌐 Halaman web", "search_web_unavailable": "Pencarian web tidak tersedia ({err}). Menggunakan pencarian kata kunci lokal. Jika baru pertama kali, pasang paket ddgs."},
+    "Tiếng Việt": {"search_source_web": "Tìm trên web (trang chính phủ)", "case_type_web": "🌐 Trang web", "search_web_unavailable": "Không dùng được tìm trên web ({err}). Đã chuyển sang tìm theo từ khóa cục bộ. Nếu dùng lần đầu, hãy cài gói ddgs."},
+    "Filipino": {"search_source_web": "Web search (gov sites)", "case_type_web": "🌐 Web page", "search_web_unavailable": "Hindi available ang web search ({err}). Ginamit ang lokal na keyword search. Kung unang beses, i-install ang ddgs package."},
+}
+for _lang, _d in _WEBSRC.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# 聊天頁空白歡迎畫面（ChatGPT 風格）
+_EMPTY = {
+    "繁體中文": {"empty_greeting": "今天想了解什麼勞動問題？", "empty_hint": "直接輸入問題，或從下面的建議開始。"},
+    "English": {"empty_greeting": "What labor question can I help with today?", "empty_hint": "Type your question, or start with a suggestion below."},
+    "日本語": {"empty_greeting": "今日はどんな労働問題について知りたいですか？", "empty_hint": "質問を入力するか、下の候補から始めてください。"},
+    "한국어": {"empty_greeting": "오늘은 어떤 노동 문제가 궁금하신가요?", "empty_hint": "질문을 입력하거나 아래 추천 질문으로 시작하세요."},
+    "Bahasa Indonesia": {"empty_greeting": "Masalah ketenagakerjaan apa yang ingin Anda ketahui hari ini?", "empty_hint": "Ketik pertanyaan Anda, atau mulai dari saran di bawah."},
+    "Tiếng Việt": {"empty_greeting": "Hôm nay bạn muốn tìm hiểu vấn đề lao động nào?", "empty_hint": "Nhập câu hỏi, hoặc bắt đầu từ gợi ý bên dưới."},
+    "Filipino": {"empty_greeting": "Anong tanong tungkol sa trabaho ang maitutulong ko ngayon?", "empty_hint": "I-type ang tanong mo, o magsimula sa mungkahi sa ibaba."},
+}
+for _lang, _d in _EMPTY.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# 側邊欄 LLM／Demo 切換
+_ENGINE = {
+    "繁體中文": {"engine_label": "回答引擎", "engine_llm": "🤖 LLM", "engine_demo": "🧪 Demo",
+              "engine_help": "LLM：真的呼叫 Claude 產生回答（需 API key 與向量索引）。Demo：不呼叫 LLM，用網路搜尋（ddgs，政府網站）整理成回答與相似案例。",
+              "engine_no_key": "⚠️ 未設定 ANTHROPIC_API_KEY，LLM 模式無法回答。",
+              "demo_web_intro": "（Demo 模式：以下為網路搜尋的政府網站資料整理，非 AI 生成，請點連結查看原文。）",
+              "demo_web_fallback": "（網路搜尋目前無法使用，以上為示意內容。請確認已安裝 ddgs 並連上網路。）"},
+    "English": {"engine_label": "Answer engine", "engine_llm": "🤖 LLM", "engine_demo": "🧪 Demo",
+             "engine_help": "LLM: actually calls Claude to generate answers (needs an API key and the vector index). Demo: no LLM; builds answers and similar cases from web search (ddgs, government sites).",
+             "engine_no_key": "⚠️ ANTHROPIC_API_KEY is not set, so LLM mode cannot answer.",
+             "demo_web_intro": "(Demo mode: the items below are government web pages found by web search, not AI-generated. Open the links to read the originals.)",
+             "demo_web_fallback": "(Web search is unavailable, so the content above is a placeholder. Make sure ddgs is installed and you are online.)"},
+    "日本語": {"engine_label": "回答エンジン", "engine_llm": "🤖 LLM", "engine_demo": "🧪 Demo",
+            "engine_help": "LLM：Claude を実際に呼び出して回答を生成（API キーとベクトル索引が必要）。Demo：LLM を使わず、ウェブ検索（ddgs・政府サイト）の結果で回答と類似事例を作成。",
+            "engine_no_key": "⚠️ ANTHROPIC_API_KEY が未設定のため、LLM モードでは回答できません。",
+            "demo_web_intro": "（Demo モード：以下はウェブ検索で見つかった政府サイトの情報で、AI 生成ではありません。リンクから原文をご確認ください。）",
+            "demo_web_fallback": "（ウェブ検索が利用できないため、上記は仮の内容です。ddgs のインストールとネット接続を確認してください。）"},
+    "한국어": {"engine_label": "답변 엔진", "engine_llm": "🤖 LLM", "engine_demo": "🧪 Demo",
+            "engine_help": "LLM: Claude를 실제로 호출해 답변 생성(API 키와 벡터 인덱스 필요). Demo: LLM 없이 웹 검색(ddgs, 정부 사이트) 결과로 답변과 유사 사례 구성.",
+            "engine_no_key": "⚠️ ANTHROPIC_API_KEY가 설정되지 않아 LLM 모드에서 답변할 수 없습니다.",
+            "demo_web_intro": "(Demo 모드: 아래는 웹 검색으로 찾은 정부 사이트 자료이며 AI가 생성한 것이 아닙니다. 링크에서 원문을 확인하세요.)",
+            "demo_web_fallback": "(웹 검색을 사용할 수 없어 위 내용은 예시입니다. ddgs 설치와 인터넷 연결을 확인하세요.)"},
+    "Bahasa Indonesia": {"engine_label": "Mesin jawaban", "engine_llm": "🤖 LLM", "engine_demo": "🧪 Demo",
+                         "engine_help": "LLM: benar-benar memanggil Claude untuk membuat jawaban (perlu API key dan indeks vektor). Demo: tanpa LLM; jawaban dan kasus serupa disusun dari pencarian web (ddgs, situs pemerintah).",
+                         "engine_no_key": "⚠️ ANTHROPIC_API_KEY belum diatur, mode LLM tidak dapat menjawab.",
+                         "demo_web_intro": "(Mode Demo: berikut adalah halaman situs pemerintah dari pencarian web, bukan buatan AI. Buka tautan untuk membaca aslinya.)",
+                         "demo_web_fallback": "(Pencarian web tidak tersedia, konten di atas hanya contoh. Pastikan ddgs terpasang dan Anda terhubung ke internet.)"},
+    "Tiếng Việt": {"engine_label": "Công cụ trả lời", "engine_llm": "🤖 LLM", "engine_demo": "🧪 Demo",
+                   "engine_help": "LLM: gọi Claude thật để tạo câu trả lời (cần API key và chỉ mục vector). Demo: không dùng LLM; tổng hợp câu trả lời và vụ việc tương tự từ tìm kiếm web (ddgs, trang chính phủ).",
+                   "engine_no_key": "⚠️ Chưa đặt ANTHROPIC_API_KEY nên chế độ LLM không thể trả lời.",
+                   "demo_web_intro": "(Chế độ Demo: dưới đây là các trang web chính phủ tìm được qua tìm kiếm web, không phải do AI tạo. Mở liên kết để xem bản gốc.)",
+                   "demo_web_fallback": "(Không dùng được tìm kiếm web nên nội dung trên chỉ là minh họa. Hãy kiểm tra đã cài ddgs và có kết nối mạng.)"},
+    "Filipino": {"engine_label": "Answer engine", "engine_llm": "🤖 LLM", "engine_demo": "🧪 Demo",
+                 "engine_help": "LLM: talagang tumatawag kay Claude para gumawa ng sagot (kailangan ng API key at vector index). Demo: walang LLM; binubuo ang sagot at mga katulad na kaso mula sa web search (ddgs, gov sites).",
+                 "engine_no_key": "⚠️ Hindi naka-set ang ANTHROPIC_API_KEY, kaya hindi makakasagot ang LLM mode.",
+                 "demo_web_intro": "(Demo mode: ang mga nasa ibaba ay mga pahina ng gobyerno mula sa web search, hindi gawa ng AI. Buksan ang mga link para basahin ang orihinal.)",
+                 "demo_web_fallback": "(Hindi available ang web search, kaya halimbawa lamang ang nasa itaas. Tiyaking naka-install ang ddgs at may internet.)"},
+}
+for _lang, _d in _ENGINE.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# 對話欄寬度
+_WIDTH = {
+    "繁體中文": {"width_label": "對話寬度", "width_narrow": "窄", "width_normal": "標準", "width_wide": "寬", "width_full": "全寬"},
+    "English": {"width_label": "Chat width", "width_narrow": "Narrow", "width_normal": "Normal", "width_wide": "Wide", "width_full": "Full"},
+    "日本語": {"width_label": "会話の幅", "width_narrow": "狭い", "width_normal": "標準", "width_wide": "広い", "width_full": "全幅"},
+    "한국어": {"width_label": "대화 너비", "width_narrow": "좁게", "width_normal": "보통", "width_wide": "넓게", "width_full": "전체"},
+    "Bahasa Indonesia": {"width_label": "Lebar obrolan", "width_narrow": "Sempit", "width_normal": "Normal", "width_wide": "Lebar", "width_full": "Penuh"},
+    "Tiếng Việt": {"width_label": "Độ rộng khung chat", "width_narrow": "Hẹp", "width_normal": "Chuẩn", "width_wide": "Rộng", "width_full": "Toàn màn hình"},
+    "Filipino": {"width_label": "Lapad ng chat", "width_narrow": "Makitid", "width_normal": "Normal", "width_wide": "Malapad", "width_full": "Buo"},
+}
+for _lang, _d in _WIDTH.items():
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# 對話匯出
+_EXPORT = {
+    "繁體中文": {"export_md": "⬇️ 下載 MD", "export_html": "🌐 匯出 HTML", "export_pdf": "📄 匯出 PDF", "export_pdf_help": "下載後開啟會自動跳出列印視窗，選「另存為 PDF」即可。", "export_user": "🙋 提問", "export_assistant": "⚖️ AI 回答", "export_time": "匯出時間"},
+    "English": {"export_md": "⬇️ Download MD", "export_html": "🌐 Export HTML", "export_pdf": "📄 Export PDF", "export_pdf_help": "Open the downloaded file and the print dialog appears; choose \"Save as PDF\".", "export_user": "🙋 Question", "export_assistant": "⚖️ AI answer", "export_time": "Exported at"},
+    "日本語": {"export_md": "⬇️ MDをダウンロード", "export_html": "🌐 HTMLで書き出し", "export_pdf": "📄 PDFで書き出し", "export_pdf_help": "ダウンロードしたファイルを開くと印刷画面が出るので、「PDFとして保存」を選んでください。", "export_user": "🙋 質問", "export_assistant": "⚖️ AIの回答", "export_time": "書き出し日時"},
+    "한국어": {"export_md": "⬇️ MD 다운로드", "export_html": "🌐 HTML 내보내기", "export_pdf": "📄 PDF 내보내기", "export_pdf_help": "다운로드한 파일을 열면 인쇄 창이 뜹니다. 'PDF로 저장'을 선택하세요.", "export_user": "🙋 질문", "export_assistant": "⚖️ AI 답변", "export_time": "내보낸 시간"},
+    "Bahasa Indonesia": {"export_md": "⬇️ Unduh MD", "export_html": "🌐 Ekspor HTML", "export_pdf": "📄 Ekspor PDF", "export_pdf_help": "Buka file yang diunduh, jendela cetak akan muncul; pilih \"Simpan sebagai PDF\".", "export_user": "🙋 Pertanyaan", "export_assistant": "⚖️ Jawaban AI", "export_time": "Waktu ekspor"},
+    "Tiếng Việt": {"export_md": "⬇️ Tải MD", "export_html": "🌐 Xuất HTML", "export_pdf": "📄 Xuất PDF", "export_pdf_help": "Mở tệp đã tải, hộp thoại in sẽ hiện ra; chọn \"Lưu dưới dạng PDF\".", "export_user": "🙋 Câu hỏi", "export_assistant": "⚖️ Câu trả lời AI", "export_time": "Thời gian xuất"},
+    "Filipino": {"export_md": "⬇️ I-download ang MD", "export_html": "🌐 I-export ang HTML", "export_pdf": "📄 I-export ang PDF", "export_pdf_help": "Buksan ang na-download na file at lalabas ang print dialog; piliin ang \"Save as PDF\".", "export_user": "🙋 Tanong", "export_assistant": "⚖️ Sagot ng AI", "export_time": "Oras ng pag-export"},
+}
+for _lang, _d in _EXPORT.items():
+    # 按鈕只放短字（窄螢幕不截斷），原本的完整說明改當 tooltip
+    _d["export_md_help"], _d["export_html_help"] = _d["export_md"], _d["export_html"]
+    _d["export_md"], _d["export_html"], _d["export_pdf"] = "⬇️ MD", "🌐 HTML", "📄 PDF"
+    UI[_lang].update(_d)
+del _lang, _d
+
+
+# Demo 搜尋關鍵字、其他城市勞工局
+_CITY = {
+    "繁體中文": {"demo_search_terms": "搜尋關鍵字", "ref_kaohsiung_name": "高雄市政府勞工局", "ref_taichung_name": "臺中市政府勞工局", "ref_taoyuan_name": "桃園市政府勞動局"},
+    "English": {"demo_search_terms": "Search keywords", "ref_kaohsiung_name": "Kaohsiung City Labor Affairs Bureau", "ref_taichung_name": "Taichung City Labor Affairs Bureau", "ref_taoyuan_name": "Taoyuan City Department of Labor"},
+    "日本語": {"demo_search_terms": "検索キーワード", "ref_kaohsiung_name": "高雄市政府労工局", "ref_taichung_name": "台中市政府労工局", "ref_taoyuan_name": "桃園市政府労働局"},
+    "한국어": {"demo_search_terms": "검색 키워드", "ref_kaohsiung_name": "가오슝시 노공국", "ref_taichung_name": "타이중시 노공국", "ref_taoyuan_name": "타오위안시 노동국"},
+    "Bahasa Indonesia": {"demo_search_terms": "Kata kunci pencarian", "ref_kaohsiung_name": "Dinas Tenaga Kerja Kota Kaohsiung", "ref_taichung_name": "Dinas Tenaga Kerja Kota Taichung", "ref_taoyuan_name": "Dinas Tenaga Kerja Kota Taoyuan"},
+    "Tiếng Việt": {"demo_search_terms": "Từ khóa tìm kiếm", "ref_kaohsiung_name": "Cục Lao động thành phố Cao Hùng", "ref_taichung_name": "Cục Lao động thành phố Đài Trung", "ref_taoyuan_name": "Cục Lao động thành phố Đào Viên"},
+    "Filipino": {"demo_search_terms": "Mga keyword sa paghahanap", "ref_kaohsiung_name": "Kaohsiung City Labor Affairs Bureau", "ref_taichung_name": "Taichung City Labor Affairs Bureau", "ref_taoyuan_name": "Taoyuan City Department of Labor"},
+}
+for _lang, _d in _CITY.items():
+    UI[_lang].update(_d)
+del _lang, _d

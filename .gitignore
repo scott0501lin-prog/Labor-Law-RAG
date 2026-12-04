@@ -32,3 +32,6 @@ env/
 .DS_Store
 desktop.ini
 Thumbs.db
+
+# macOS resource forks
+._*

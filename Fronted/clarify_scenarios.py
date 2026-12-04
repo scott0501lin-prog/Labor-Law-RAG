@@ -58,6 +58,13 @@ SCENARIOS: dict[str, tuple[str, str, list[tuple[str, str, list[str]]]]] = {
         ("d5", "公司是否有支付資遣費？", ["有", "沒有", "還不知道"]),
         ("d6", "公司是否要求您簽署自願離職書？", YES_NO),
     ]),
+    # 不在團隊「情境」文件中：2026-12-05 新增。勞工自己要離職（辭職）與雇主終止契約（dismissal）
+    # 適用的規定不同（勞基法第 15、15-1、16、19 條），原本會被誤歸到 dismissal 而問出無關的題目。
+    "resignation": ("勞工自請離職問題", "我想離職，公司不讓我走可以嗎？", [
+        ("s1", "您在公司工作多久了？", []),
+        ("s2", "您的勞動契約有約定工作期限嗎？", ["沒有約定期限", "有約定期限（定期契約）", "不確定"]),
+        ("s3", "公司是否和您約定最低服務年限或離職違約金？", ["有", "沒有", "不確定"]),
+    ]),
     "contract": ("勞動契約問題", "公司可以任意更改我的工作內容嗎？", [
         ("c1", "您原本的工作職務是什麼？", []),
         ("c2", "公司希望將您的工作調整成什麼內容？", []),
@@ -126,3 +133,34 @@ def build_questions(ids, limit: int = 3) -> list[dict]:
             q, opts = _BY_ID[qid]
             out.append({"id": qid, "q": q, "options": list(opts)})
     return out[:limit]
+
+
+# ── Facts the user already gave → questions that must not be asked again ──
+# The intent prompt says so too, but the model still re-asked 「您在公司工作多久了？」
+# after 「我打工了45天」 in one of four runs; this is the deterministic guard.
+import re as _re
+
+_CN_NUM = "0-9０-９一二兩三四五六七八九十百半"
+KNOWN_FACTS: list[tuple[_re.Pattern, tuple[str, ...]]] = [
+    # tenure: 「打工了45天」「工作3個月」「年資兩年」「做了半年」
+    (_re.compile(rf"(?:做|工作|上班|打工|任職|待|服務|年資)[^，,。！？!?]{{0,4}}?[{_CN_NUM}]+\s*(?:天|個?月|年)"
+                 rf"|[{_CN_NUM}]+\s*(?:天|個?月|年)的?年資"),
+     ("s1", "d3", "a1", "p2", "g2")),
+    # employment type
+    (_re.compile(r"打工|工讀|兼職|正職|全職|約聘|派遣|部分工時|計時人員"), ("w4", "g3")),
+    # wage amount: 「月薪5萬」「時薪 200」「薪水 3 萬 2」
+    (_re.compile(rf"(?:月薪|時薪|日薪|薪水|薪資|底薪)[^，,。]{{0,3}}?[{_CN_NUM}萬千]+"), ("o1",)),
+    # overtime day type
+    (_re.compile(r"平日|休息日|例假|國定假日|國假"), ("o2", "r4")),
+    # overtime hours: 「加班3小時」「多做了兩個小時」
+    (_re.compile(rf"(?:加班|做|工作|上班)[^，,。]{{0,4}}?[{_CN_NUM}.]+\s*個?小時"), ("o3", "h2")),
+]
+
+
+def answered_ids(text: str) -> set[str]:
+    """Question ids whose facts already appear in *text* (the user's messages)."""
+    out: set[str] = set()
+    for pat, ids in KNOWN_FACTS:
+        if pat.search(text or ""):
+            out.update(ids)
+    return out

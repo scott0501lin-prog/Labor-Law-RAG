@@ -725,7 +725,7 @@ from prompt_helpers import (
 from intent_router import make_plan, heuristic_intent, detect_laws, INTENTS
 from penalties import build_penalty_map, penalties_for, label_paragraphs
 from overtime_calc import overtime_pay
-from clarify_scenarios import build_questions
+from clarify_scenarios import build_questions, answered_ids
 from citation_check import check_answer, format_result
 
 PENALTY_POOL = 10   # law results searched for penalty provisions when asked about 罰則
@@ -903,15 +903,23 @@ class ClarifyReply(str):
         return obj
 
 
-def _pick_questions(cl: dict, lang: str) -> list[dict]:
+def _pick_questions(cl: dict, lang: str, known_text: str = "") -> list[dict]:
     """Clarifying questions from the team's catalogue (clarify_scenarios.py):
     the model only names the question ids, so the same situation is always
-    asked with the same wording and options. Other UI languages use the
-    model's translation of those questions when it lines up."""
-    questions = build_questions(cl.get("ask"), limit=MAX_CLARIFY_QUESTIONS)
+    asked with the same wording and options. Questions whose facts already
+    appear in *known_text* (the user's messages) are dropped in code — the
+    model sometimes re-asked them. Other UI languages use the model's
+    translation of those questions when it lines up."""
+    ask = [str(x).strip() for x in (cl.get("ask") or []) if isinstance(x, (str, int))]
+    tr_all = _clean_questions(cl.get("translated"))
+    done = answered_ids(known_text)
+    keep = [i for i, qid in enumerate(ask) if qid not in done]
+    if done & set(ask):
+        print(f"[INTENT] 已提供的事實不再追問：{sorted(done & set(ask))}")
+    questions = build_questions([ask[i] for i in keep], limit=MAX_CLARIFY_QUESTIONS)
     if lang != "繁體中文" and questions:
-        tr = _clean_questions(cl.get("translated"))
-        if len(tr) == len(questions):
+        tr = [tr_all[i] for i in keep if i < len(tr_all)] if len(tr_all) == len(ask) else []
+        if len(tr) >= len(questions):
             for q, t_ in zip(questions, tr):
                 q["q"] = t_["q"]
                 if len(t_["options"]) == len(q["options"]):
@@ -1121,7 +1129,8 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
     else:
         search = query
     cl = analysis.get("clarify") or {}
-    questions = _pick_questions(cl, lang)
+    known = "\n".join([str(m.get("content", "")) for m in history if m.get("role") == "user"] + [prompt])
+    questions = _pick_questions(cl, lang, known)
     print(f"[INTENT] 情境={cl.get('scenario')!r} ask={cl.get('ask')}")
     needs = bool(cl.get("needed")) and bool(questions) and analysis.get("intent") == "solve_problem"
 

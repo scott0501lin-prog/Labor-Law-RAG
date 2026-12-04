@@ -1,0 +1,1086 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=19mm,headheight=15pt,footskip=11mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{array,booktabs,longtable,tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\setmainfont{Arial}
+\setCJKmainfont[AutoFakeBold=2]{Noto Sans TC}
+\setCJKsansfont{Noto Sans TC}
+\setCJKmonofont{MingLiU}
+\definecolor{forest}{HTML}{183C2B}
+\definecolor{moss}{HTML}{426A4D}
+\definecolor{gold}{HTML}{B78C3B}
+\definecolor{paper}{HTML}{F7F5EF}
+\definecolor{ink}{HTML}{242821}
+\definecolor{mist}{HTML}{E8EEE8}
+\hypersetup{colorlinks=true,linkcolor=forest,urlcolor=moss,pdftitle={勞動法規專家知識庫建構企畫書}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\setlist[itemize]{leftmargin=2em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.2}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{moss}勞動法規專家知識庫建構}
+\fancyhead[R]{\small\color{moss}系統建置企畫書}
+\fancyfoot[L]{\small\color{moss}規劃版｜依參考研究與現行程式整理}
+\fancyfoot[R]{\small\color{moss}第 \thepage 頁／60}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\setcounter{secnumdepth}{0}
+\newcommand{\DocPage}[4]{%
+  \clearpage
+  \section*{\textcolor{forest}{#1\quad #2}}
+  {\large\textcolor{gold}{#3}\par}\vspace{5pt}
+  #4
+}
+\newcommand{\Callout}[1]{\par\noindent\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\par}
+\newcommand{\KPI}[2]{\textbf{\textcolor{forest}{#1}}\hfill #2\par}
+\newcommand{\Node}[2]{\node[draw=forest,rounded corners=3pt,fill=paper,align=center,minimum width=30mm,minimum height=9mm,font=\small] (#1) {#2};}
+\newcommand{\Actor}[4]{\node[draw=ink,circle,minimum size=5mm,inner sep=0pt] (#1head) at (#3,#4+7mm) {}; \draw[ink] (#3,#4+6mm)--(#3,#4); \draw[ink] (#3,#4+4mm)--(#3-3mm,#4+2mm); \draw[ink] (#3,#4+4mm)--(#3+3mm,#4+2mm); \draw[ink] (#3,#4)--(#3-3mm,#4-4mm); \draw[ink] (#3,#4)--(#3+3mm,#4-4mm); \node[align=center,font=\scriptsize] at (#3,#4-9mm) {#2};}
+\tikzset{
+  flow/.style={-{Stealth[length=2mm]},thick,draw=moss},
+  entity/.style={draw=forest,fill=paper,rounded corners=2pt,minimum width=34mm,minimum height=13mm,align=center,font=\small},
+  action/.style={draw=moss,fill=mist,rounded corners=5pt,minimum width=37mm,minimum height=10mm,align=center,font=\small},
+  decision/.style={draw=gold,fill=paper,diamond,aspect=2.1,align=center,inner sep=2pt,font=\scriptsize},
+  state/.style={draw=forest,fill=mist,rounded corners=8pt,minimum width=28mm,minimum height=10mm,align=center,font=\small}
+}
+\begin{document}
+\setcounter{page}{1}
+
+\begin{titlepage}
+\thispagestyle{fancy}
+\vspace*{17mm}
+\begin{center}
+{\Large\color{gold}專案建置與營運規劃}\\[16mm]
+{\Huge\bfseries\color{forest}勞動法規專家知識庫}\\[3mm]
+{\Huge\bfseries\color{forest}暨多語智慧諮詢系統}\\[7mm]
+{\LARGE\color{moss}60 頁系統建置企畫書}\\[18mm]
+\begin{tikzpicture}
+\draw[forest,line width=1.2pt,rounded corners=10pt,fill=paper] (0,0) rectangle (12,3.8);
+\node[align=center,text=forest,font=\Large\bfseries] at (6,2.7) {可信法源 × 檢索增強生成 × 多語可及};
+\node[align=center,text=moss,font=\normalsize] at (6,1.55) {勞工權益與企業合規的初步資訊服務};
+\node[align=center,text=gold,font=\small] at (6,.55) {企畫版本：1.0 \quad｜\quad 編製日期：2026 年 11 月};
+\end{tikzpicture}\\[17mm]
+\begin{tabular}{>{\bfseries}r l}
+參考依據：&《基於檢索增強生成之勞動法規專家知識庫建構》研究成果\\
+系統基線：&Labor-Law-RAG 專案程式與資料目錄（工作區快照）\\
+規劃對象：&勞工、外籍移工、雇主／人資、第一線諮詢人員\\
+\end{tabular}
+\end{center}
+\vfill
+\Callout{\textbf{使用定位}：本系統為勞動法規資訊檢索與初步說明工具，不是律師、主管機關或正式法律意見的替代品。法令與函釋可能更新；上線前應由專業人員確認資料版本、引用內容及對外免責說明。}
+\end{titlepage}
+\setcounter{page}{2}
+
+\DocPage{02}{文件管理與閱讀說明}{把研究成果轉成可執行、可驗收的專案基準}{
+\begin{tabularx}{\linewidth}{>{\bfseries}p{28mm}X}
+\toprule
+項目&說明\\\midrule
+文件目的&界定產品目標、範圍、系統設計、治理、時程、測試與營運方式，作為立項及分階段驗收依據。\\
+參考基線&使用者提供之研究 PDF（22 頁），其研究問題、功能、資料來源、消融實驗與限制均納入本企畫。\\
+現況核對&另檢視工作區程式。研究文件描述 Gemini、text2vec／NumPy；目前程式預設採 BGE-M3、ChromaDB，生成呼叫為 Anthropic Claude。兩者是不同時間點的設定，本文分別標示，不混寫為同一測試成果。\\
+讀者&業主／指導者、產品負責人、工程與資料團隊、法務顧問、測試及營運人員。\\
+數字解讀&研究成果中的 20 題測試、100\% 指標及平均回應時間，皆為原研究樣本結果，不代表未來版本保證值。新版本需重跑回歸測試。\\
+法令責任&法規版本、個案適用及外部服務條款應於正式部署前重新確認；此文件不構成法律意見。\\
+\bottomrule
+\end{tabularx}
+\vspace{5mm}
+\textbf{閱讀導覽}\\
+第 3 頁為 60 頁索引；第 4--15 頁說明問題、目標與需求；第 16--25 頁整理技術及服務設計；第 26--37 頁呈現七類圖及資料／檢索設計；第 38--43 頁處理安全、部署及開發治理；第 44--58 頁規劃排程、測試、上線及風險；第 59--60 頁彙整決策與來源。圖表中的「建議」屬目標設計，不表示目前已全部實作。
+}
+
+\DocPage{03}{企畫書目錄}{60 頁內容配置}{
+\begin{tabularx}{\linewidth}{rXr@{\qquad}rXr}
+\toprule
+頁&章節&頁&章節&頁&章節\\\midrule
+01&封面&21&RAG 檢索設計&41&環境、套件與設定管理\\
+02&文件管理與閱讀說明&22&答案生成與防護&42&監控、維運與服務水準\\
+03&企畫書目錄&23&多語服務設計&43&開發方法與變更治理\\
+04&計畫摘要&24&帳號、角色與對話歷程&44&工作分解與交付物\\
+05&立項摘要與決策事項&25&介面資訊架構&45&里程碑與 24 週排程\\
+06&背景與問題定義&26&系統架構圖&46&角色分工與決策權責\\
+07&利害關係人與服務對象&27&模組與部署視圖&47&測試策略與測試資料\\
+08&計畫目標與成果指標&28&端到端流程圖&48&品質評估指標\\
+09&計畫範圍與排除事項&29&用例圖&49&既有實驗數據與解讀\\
+10&研究基線與現況盤點&30&活動圖&50&驗收標準與退出條件\\
+11&功能需求規格&31&系統類別圖&51&試辦與正式上線\\
+12&非功能需求規格&32&ER 資料關聯圖&52&事件處理與服務支援\\
+13&使用者旅程&33&對話狀態圖&53&教育訓練與採用策略\\
+14&核心用例規格&34&資料欄位與中繼資料&54&預算假設與成本控制\\
+15&法律資訊服務原則&35&檢索排序與證據控管&55&效益衡量與 KPI\\
+16&技術與方法基礎&36&答案格式與引用設計&56&風險登錄與應變\\
+17&方案評估與選型&37&知識更新與版本發布&57&產品路線圖\\
+18&目標產品架構&38&安全與隱私設計&58&待決事項與前提條件\\
+19&法源資料盤點&39&法律風險與防護措施&59&結論與建議決策\\
+20&資料蒐集與處理流程&40&部署架構與營運環境&60&參考資料與附錄索引\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\Callout{頁碼為本企畫書設計頁次。各頁採 A4 固定分頁；實際 PDF 將以編譯後頁數作最終驗證。}
+}
+
+\DocPage{04}{計畫摘要}{以可信法源為核心的多語勞動法初步諮詢}{
+本計畫建置一套以檢索增強生成（RAG）為核心的勞動法規知識服務。使用者以自然語言提出問題，系統先從法規、主管機關函釋／問答與裁判資料檢索依據，再由大型語言模型整理成易讀答覆，並展示引用來源。產品面向勞工、外籍移工、雇主／人資及第一線諮詢者，支援繁體中文、英文、日文、韓文、印尼文、越南文與菲律賓語介面。
+
+研究參考成果已實作帳號、勞方／資方角色、多語介面、問答及歷史紀錄等功能；20 題測試中的法條命中、法源附上及回答語言正確率皆為 100\%。另有關鍵字強制納入與翻譯前處理的消融實驗，觀察到命中率提升 12.5--33.3 個百分點。樣本數小、由開發者自訂問題且未完成使用者測試，這些數據只能作為原型證據，不宜外推為產品保證。
+
+本企畫採分階段落地：先盤點資料與模型設定、建立法源版本治理及回歸基準，再優化檢索、回答安全與可觀測性，最後進行小規模試辦。需明確區隔「資訊整理」與「個案法律判斷」，遇到高風險情境應拒絕推論並引導至正式求助管道。
+\KPI{核心交付}{可追溯、多語、可測試、可維護的法律資訊服務。}
+\KPI{建議週期}{24 週分四階段；時程依人力及審核等待調整。}
+\KPI{驗收觀念}{以題庫、證據引用、隱私與可用性共同驗收，不只驗收頁面可開啟。}
+}
+
+\DocPage{05}{立項摘要與決策事項}{先批准治理與試辦，再承諾擴大服務}{
+\textbf{建議立項方式}：以「有限範圍的勞動法規資訊助理」立項，第一版先涵蓋勞基法及既有勞動部、地方勞工局、裁判資料；其他法規與即時通訊整合列入後續決策。系統只提供一般資訊與來源線索，不代替律師判斷、主管機關裁處或個案代理。
+
+\textbf{本次需決定的事項}
+\begin{enumerate}
+\item 營運責任人及法務審核窗口：負責資料源白名單、更新核可、免責文字及高風險轉介內容。
+\item 正式模型與資料服務：研究 PDF 的 Gemini 設定與目前程式的 Claude／BGE-M3／Chroma 設定並不一致；選型前以同一題庫測成本、延遲、回答品質、資料處理條款。
+\item 上線部署與資料留存：核定雲端區域、保存期間、刪除方式、記錄遮罩及使用者資料告知。
+\item 驗收門檻：確認引用正確率、無依據回答率、跨語言品質、可用性及重大事件門檻。
+\item 試辦對象與回饋機制：選定封閉測試族群、告知方式、回報渠道及暫停服務權限。
+\end{enumerate}
+
+\Callout{\textbf{立項建議：}先批准「盤點與驗證」階段。模型供應商、法規擴充及對外正式服務，均須在資料治理、資安和法務條件通過後另行放行。}
+}
+
+\DocPage{06}{背景與問題定義}{法規難找、語言有隔閡、生成答案難驗證}{
+勞動議題涵蓋工資、工時、休假、資遣、職災及勞資爭議。法條、函釋、地方政府說明及裁判資料分散於不同來源，對非法律專業者而言，往往難以用正確法條名稱搜尋，也難判斷一般說明是否適用自己的事實。外籍勞工還面臨母語理解與跨語資訊落差。
+
+一般生成式 AI 能快速整理文字，但若沒有檢索可信資料，可能生成不存在的條文、誤述倍率或省略適用條件。單純關鍵字搜尋則不擅長處理口語同義詞、長句情境與多語提問。服務缺口因此不是「沒有答案」，而是如何讓答案可驗證、能表達不確定性，並在不適合自助解決時引導人工協助。
+
+\textbf{問題陳述}：提供一個低門檻入口，將問題對應到可核對的現行資料，並以使用者理解的語言整理；同時記錄資料版本與檢索證據，使系統錯誤能被重現、修正與追蹤。系統不應以流暢文句取代法律依據，也不得暗示使用者必然勝訴或必然符合特定法律要件。
+
+\textbf{服務原則}：先找到證據，再形成摘要；不確定就說明不確定；法條與個案事實分開；提供官方來源與人工求助方向；敏感資訊最少化處理。
+}
+
+\DocPage{07}{利害關係人與服務對象}{依不同需求提供相同品質的法源基礎}{
+\begin{tabularx}{\linewidth}{p{29mm}X X}
+\toprule
+\textbf{族群}&\textbf{主要任務與痛點}&\textbf{設計回應}\\\midrule
+本國勞工&了解工資、休假、資遣、職災等權益；常以口語敘述情境。&以白話摘要、條文引用、必要追問及正式求助資訊呈現。\\
+外籍移工&以母語描述遭遇；法律術語與台灣制度陌生。&七語介面、母語回覆、保留法源原文及數字核對提示。\\
+雇主／HR&查核制度、工時薪資、解僱與紀錄保存要求。&以合規清單與適用條件回答，不提供規避責任的建議。\\
+第一線協助者&快速找法源、協助初步釐清事實。&顯示來源、更新日期、命中證據與轉介選項。\\
+法務審核者&維護官方來源、處理高風險或錯誤回報。&版本控管、審核佇列、撤回能力與事件紀錄。\\
+營運／工程團隊&監控服務、金鑰、資料同步與模型品質。&最小權限、可觀測性、重建索引及回滾機制。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{利害關係人原則}：使用者不能直接更改權威資料；編輯者不能無審核發布；模型供應商不應被視為法源。每個外部來源需定義資料擁有人、使用條款、更新頻率、品質檢查及下架聯絡人。
+
+\textbf{可及性檢核}：語言選擇清晰、手機畫面可讀、按鈕標籤具語意、錯誤訊息不怪罪使用者，並在緊急或受威脅情境下避免只提供自動化問答。
+}
+
+\DocPage{08}{計畫目標與成果指標}{從「能回答」轉為「可證明品質」}{
+\KPI{目標一｜可信}{每個實質法律主張應對應可見來源；量測引用支撐率、來源有效性及法條版本符合率。}
+\KPI{目標二｜可及}{支援七種介面語言；量測語言辨識／回覆一致性、任務完成率及不同語言使用者的可理解度。}
+\KPI{目標三｜安全}{降低無依據法律主張、錯誤倍率及越界建議；高風險用例須能拒答或轉介。}
+\KPI{目標四｜穩定}{控制回應時間、可用性與索引更新失敗；量測 p50／p95 延遲、服務錯誤率、更新成功率。}
+\KPI{目標五｜可維運}{題庫、資料、提示詞、索引與模型版本可追蹤；重大變更需可回歸、可回滾。}
+
+\textbf{建議驗收目標（待業主核定）}
+\begin{itemize}
+\item 受控題庫的法條／來源命中率至少 95\%，但重大安全題需 100\% 通過專家核對。
+\item 引用有效且支撐回答的比例至少 95\%；不得把未檢索到的案例描述成事實。
+\item 跨語言回覆語言正確率至少 95\%，關鍵金額、倍率及日期需逐項核對。
+\item 95 百分位完整回覆時間目標 30 秒內；外部模型／網路故障時顯示明確錯誤及重試方式。
+\item 試辦期間重大隱私／錯誤法律指引事件為零；所有回報均有處理狀態及結案紀錄。
+\end{itemize}
+\Callout{以上屬提案門檻，需以基準測試與資源條件核定。原研究數據不得直接替代新版本驗收。}
+}
+
+\DocPage{09}{計畫範圍與排除事項}{界定可交付內容，避免把助理擴成法律代理}{
+\textbf{第一階段納入}
+\begin{itemize}
+\item Web 問答、註冊／登入、勞方與資方使用情境、對話歷史及七語介面。
+\item 勞基法、施行細則、既有性平法資料及經審核的主管機關問答、函釋與裁判資料。
+\item 語意檢索、關鍵字補強、來源引用、回答格式與風險提示。
+\item 管理資料版本、重新建索引、品質題庫、錯誤回報及服務監控。
+\end{itemize}
+\textbf{不納入第一階段}
+\begin{itemize}
+\item 自動判定個案勝敗、代寫訴狀、法律代理、申訴送件或與政府系統交換個案資料。
+\item 對薪資單、身分證或勞動契約進行無人覆核的個資／文件分析。
+\item 所有台灣法規、所有法院裁判或全量即時同步；資料擴充須逐類審核及評估授權。
+\item 以模型回答代替律師或主管機關裁量；沒有證據時不得自行補足法律要件。
+\end{itemize}
+\textbf{變更流程}：新增法規類別、平台整合、資料留存延長或個案辨識，均需提出影響評估、資安審查、法務審核及成本估算，再進入版本排程。
+}
+
+\DocPage{10}{研究基線與現況盤點}{辨識研究原型與工作區程式的差異}{
+\begin{tabularx}{\linewidth}{p{34mm}X X}
+\toprule
+\textbf{面向}&\textbf{研究 PDF 所載}&\textbf{工作區程式現況（檢視快照）}\\\midrule
+生成模型&Gemini 2.5 Flash&Anthropic SDK，設定 Claude Haiku 模型；需實際測試金鑰與服務條款。\\
+嵌入模型&text2vec-base-chinese&預設 BAAI/bge-m3；保留 text2vec 選項。\\
+向量儲存&NumPy 餘弦相似度&預設 ChromaDB，具 NumPy 搜尋路徑及索引重建流程。\\
+介面與帳號&Streamlit、多語、勞方／資方、對話歷史&可見程式實作登入、角色、七語介面、MongoDB 對話歷程。\\
+檢索補強&加班、職災、特休及翻譯前處理&現有 FORCE 規則模組含法條／案例補強；應以實際題庫核對涵蓋率。\\
+測試證據&20 題及多組消融實驗&工作區另有 force-rule 測試與評估腳本；本次未執行服務端整合測試。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{落地要求}：將模型與向量後端抽象成可設定的服務邊界；保存每次發版的設定、模型識別、索引版本及題庫結果。不得以程式註解或舊 README 作為正式服務設定的唯一證據。
+
+\textbf{風險}：模型名稱、API 金鑰環境變數及錯誤訊息存在不同版本痕跡。發布前需完成組態清點，建立可重現的部署設定，並以同一題庫比較候選模型。本文引用程式現況是架構盤點，不代表資安或法律審核已通過。
+}
+
+\DocPage{11}{功能需求規格}{以可驗收行為描述第一版功能}{
+\begin{tabularx}{\linewidth}{p{18mm}p{45mm}X}
+\toprule
+\textbf{代碼}&\textbf{功能}&\textbf{驗收描述}\\\midrule
+FR-01&帳號與登入&可建立帳號、驗證身分、登出；重複帳號及錯誤憑證有明確訊息。\\
+FR-02&角色入口&使用者可選勞方或雇主／HR；快速提問與回答語氣依角色調整，不改變法源。\\
+FR-03&語言切換&支援七語介面與回答；使用者可切換語言且既有對話上下文不遺失。\\
+FR-04&自然語言問答&接受中文及外語問題；必要時進行翻譯或多語檢索，保留原始問題。\\
+FR-05&法源檢索&法規與案例分層檢索；呈現來源名稱、條號／標題、官方連結及版本資訊。\\
+FR-06&證據式回答&依結論、法源、案例、說明組織；證據不足時明確說明範圍與缺口。\\
+FR-07&情境追問&特定計算情境只收集必要欄位；允許略過，缺欄位時不假設數值。\\
+FR-08&歷史紀錄&依登入帳號保存、列出及載入對話；所有查詢均作使用者隔離。\\
+FR-09&回饋／轉介&提供錯誤回報及官方／人工求助指引；不收集多餘個資。\\
+FR-10&知識管理&核定資料可匯入、檢查、索引、發布、停用和回滾，留下操作者與版本紀錄。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{需求優先級}：FR-01 至 FR-06 為 MVP 核心；FR-07、FR-09 為安全與可用性重點；FR-10 為正式營運前置條件。若知識管理暫無後台，至少建立受控離線流程及雙人審核紀錄。
+}
+
+\DocPage{12}{非功能需求規格}{準確性、隱私及可用性並列為系統品質}{
+\begin{itemize}
+\item \textbf{正確性}：答案中的每個法律命題須能回溯至檢索片段；敏感數字、條次、日期、例外要件採獨立核對。
+\item \textbf{隱私}：傳給外部模型前移除不必要的姓名、電話、身分證及雇主識別資訊；明確告知外部處理情形。
+\item \textbf{安全性}：傳輸使用 TLS；金鑰放在受控 secrets；角色授權與資料存取最小化；日誌不得保存完整敏感對話。
+\item \textbf{可用性}：故障不回傳成功形狀的空答案；清楚顯示服務中斷、資料更新時間及再試方式。
+\item \textbf{可追溯性}：保留可稽核的模型、提示詞、語料版本和檢索來源識別碼；記錄採最少必要原則。
+\item \textbf{可維護性}：資料匯入、切塊、嵌入、檢索與回答模組分層；更新索引可重複執行並可回滾。
+\item \textbf{效能}：依真實流量定義 p50／p95 指標與併發容量；區分冷啟動、翻譯、檢索及模型生成延遲。
+\item \textbf{可及性}：鍵盤可操作、對比足夠、錯誤可理解；手機與低頻寬環境需有基本可用方案。
+\end{itemize}
+\Callout{非功能指標必須在部署環境中測量。原研究「平均總回應約 19.19 秒」是特定測試配置下的基線，不是服務水準承諾。}
+}
+
+\DocPage{13}{使用者旅程}{從情境描述到可核對的官方資訊}{
+\textbf{旅程 A｜勞工詢問加班費}
+\begin{enumerate}
+\item 選擇勞方與偏好語言，閱讀資訊服務定位。
+\item 描述工作日類型、工時與薪資；若問題資訊不足，系統最多以簡短追問釐清必要欄位。
+\item 系統翻譯或正規化檢索語句，將法規和相關函釋分別檢索。
+\item 回覆以一般規則、法源、計算假設及不確定因素呈現；明確指出金額不等於個案裁定。
+\item 使用者可展開來源、回報錯誤或取得主管機關／人工服務資訊。
+\end{enumerate}
+\textbf{旅程 B｜HR 查合法程序}：選資方／HR，以自然語言描述預計情境；系統提供需核對的法條和合規步驟，不提供逃避法定義務或報復員工的策略。
+
+\textbf{旅程 C｜外語使用者}：以母語提問、使用母語讀取摘要，法條原文保留繁體中文並標示官方來源；遇到翻譯歧義、個案風險或急迫危險時，清楚說明限制並提供合適轉介。
+
+\textbf{失敗旅程處理}：來源無法連結、模型逾時、檢索沒有可信證據或問題超出範圍時，系統應說明失敗原因，不得編造答案。重試不得重複扣費或重複保存訊息。
+}
+
+\DocPage{14}{核心用例規格}{主要使用者目標與系統回應}{
+\begin{tabularx}{\linewidth}{p{30mm}X}
+\toprule
+\textbf{用例}&\textbf{規格摘要}\\\midrule
+UC-01 註冊／登入&使用者輸入憑證；系統驗證欄位、建立或比對帳號，錯誤時顯示通用訊息，成功進入角色選擇。\\
+UC-02 提出問題&登入使用者選角色與語言、輸入問題；系統檢查長度與範圍，保存原始文字並建立請求識別碼。\\
+UC-03 取得證據式答覆&系統判定語言／意圖、執行法規與案例檢索、套用補強規則、生成並檢查回覆；引用與答覆一同顯示。\\
+UC-04 追問補資料&當計算必要資訊不足，系統僅問必要欄位；使用者回答、略過或提出新問題時，狀態正確轉換，不混用舊案資訊。\\
+UC-05 查看對話歷史&使用者僅能讀取自己的對話；選取一筆後載入原訊息與回答，按更新時間排序。\\
+UC-06 回報／轉介&使用者可指出錯誤或尋求官方協助；系統不要求提交身分證等非必要資訊，回報者可取得處理編號。\\
+UC-07 維護知識&授權編輯者匯入資料、查看差異與來源、送審；核准者發布版本，失敗可回滾至前一版。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{例外流}：模型服務不可用、向量索引未載入、官方連結失效、來源過期、使用者登出或請求被限流時，都需可辨識的錯誤狀態與安全替代方案。操作記錄不得洩漏完整問題內容。
+}
+
+\DocPage{15}{法律資訊服務原則}{明確界線、保持中立、促進求助}{
+\begin{enumerate}
+\item \textbf{資訊而非裁決}：回答一般法規與公開資料，不判定特定雇主或勞工已違法，也不保證訴訟或申訴結果。
+\item \textbf{證據先行}：法條、函釋、裁判、行政宣導分清類型；裁判理由不等同普遍規則，機關問答也不等同法規條文。
+\item \textbf{時間敏感}：標出資料版本／擷取日期；無法確認有效性時提醒使用者查核最新官方公告。
+\item \textbf{中立呈現}：依勞方或資方調整說明重點，但不能改變法條意義、隱匿例外或提供規避責任指引。
+\item \textbf{避免誤導}：不確定則明說；不推測事實、不製造不存在的來源、不將可能性寫成確定結論。
+\item \textbf{敏感計算}：列出已知假設、法律依據、公式及限制；倍率同時呈現精確形式與約略小數，避免百分比混淆。
+\item \textbf{高風險轉介}：迫切安全威脅、報復、性騷擾或重大工傷等，先提供正式求助方向而非只依賴模型。
+\end{enumerate}
+\Callout{所有免責聲明需易讀、以使用者所選語言呈現，並在對話入口和答案末端各提供一次可見提醒。}
+}
+
+\DocPage{16}{技術與方法基礎}{RAG、語意嵌入與可追溯回答}{
+\textbf{RAG}：將知識檢索與文字生成結合。檢索器從外部資料找出候選片段，生成器在證據限制下整理回答。它可降低完全依賴模型內部記憶的風險，但不能自動保證檢索完整或答案正確。
+
+\textbf{嵌入檢索}：文字轉成向量，按相似度排序；可處理部分同義表達，但模型、切塊、資料標籤和語言皆影響結果。長句可能稀釋關鍵意圖，因此需評估查詢改寫、關鍵詞與混合式檢索。
+
+\textbf{生成控制}：採結構化提示詞限制回答段落、引用來源和數字表達；再以引用檢查、規則驗證及人工抽樣降低錯誤。提示詞不是存取控制，也不是法律正確性的證明。
+
+\textbf{本專案依據}：研究報告描述 text2vec 中文嵌入與 NumPy 餘弦搜尋；目前工作區則預設 BGE-M3 與 ChromaDB，且有文字向量搜尋替代路徑。兩者可作候選方案，須用同一資料快照與測試集公平比較。
+
+\textbf{文件化要求}：每次實驗固定資料版本、模型版本、切塊規則、top-k、提示詞及題庫，報告平均值之外也需提供分布與錯誤個案。
+}
+
+\DocPage{17}{方案評估與選型}{以測試結果而非品牌偏好決定技術}{
+\begin{tabularx}{\linewidth}{p{35mm}X X}
+\toprule
+\textbf{設計面向}&\textbf{候選方案}&\textbf{評估準則}\\\midrule
+生成模型&Gemini 2.5 Flash（研究基線）、目前程式之 Claude Haiku、其他合規候選&法律引用支撐、跨語品質、數字一致性、延遲、成本、資料處理條款、可用性。\\
+嵌入模型&text2vec-base-chinese、BGE-M3、多語 E5 類模型&中文與七語 Recall@k、法條條次檢索、長句穩定性、部署記憶體與授權。\\
+向量後端&NumPy 暴力搜尋、ChromaDB、後續受管服務&語料規模、啟動時間、更新可靠性、查詢延遲、備份與運維成本。\\
+資料同步&人工審核批次、定期爬取與差異比對、官方 API（若有）&授權、來源穩定性、變更偵測、人工成本、錯誤資料回滾。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{選型流程}：先固定 20 題研究題庫並擴成專家審核題庫；對每個候選方案在相同硬體、資料、語言與提示下執行檢索及生成評估；以品質、安全為先決門檻，再比較總持有成本。不可只以模型榜單或單一平均延遲決策。
+
+\textbf{建議預設}：短期以工作區既有 BGE-M3／Chroma 路徑作為現況基線，保留 NumPy 或 text2vec 作對照；正式生成模型尚須依資安、條款、品質與成本評估後核定。
+}
+
+\DocPage{18}{目標產品架構}{把入口、檢索、知識與治理分層}{
+\textbf{呈現層}：Streamlit Web 入口，負責登入、語言、角色、問題輸入、答案引用及歷史列表。
+
+\textbf{應用服務層}：請求驗證、意圖與語言分析、情境欄位追問、RAG 協調、提示詞組裝、回覆呈現、回饋與轉介。
+
+\textbf{檢索層}：查詢正規化／翻譯、法規與案例索引分流、向量檢索、關鍵字強制納入、候選排序、重複文件合併及證據閾值。
+
+\textbf{知識層}：核定原始文件、清洗文本、切塊與中繼資料、嵌入向量、索引版本、來源快照及更新狀態。每筆資料連回官方或授權來源。
+
+\textbf{外部依賴}：生成模型 API、必要的翻譯能力、MongoDB 對話存取、主管機關公開網站。外部依賴均設定逾時、配額和明確失敗處理。
+
+\textbf{治理橫切層}：金鑰管理、資料最小化、存取控制、稽核、品質題庫、模型／提示版本、日誌遮罩、告警、人工審核與事件回應。
+
+\Callout{部署目標應避免由單一 UI 腳本直接承擔所有業務、治理與排程責任；逐步抽取服務邊界，保持既有使用者體驗。}
+}
+
+\DocPage{19}{法源資料盤點}{建立可信且有明確用途的知識集合}{
+\begin{tabularx}{\linewidth}{p{35mm}p{34mm}X}
+\toprule
+\textbf{來源類別}&\textbf{現有檔案例}&\textbf{治理要點}\\\midrule
+法規本文／施行細則&labor\_law\_cleaned.json、labor\_law\_rules\_cleaned.json&保留法規名稱、條號、生效日、修正日、資料來源及文本雜湊。\\
+其他勞動法規&gender\_equality\_law.json&以法規家族分類；新法導入需核定範圍及引用方式。\\
+機關問答／函釋&mol\_qa\_cases.json、mol\_fint\_cases.json&分清正式函釋與宣導問答；記錄日期、機關、文號與適用說明。\\
+地方政府資料&taipei\_cases.json、ntpc\_cases.json&篩除活動、新聞等低關聯內容；確認授權及頁面改版。\\
+裁判資料&judicial\_cases.json&標示法院、案號、日期、裁判類型；判決只作案例，不直接當一般法條。\\
+人工整理釋示&derived\_interpretations.json&須有審核者、原始來源、有效狀態與核定時間，避免成為無來源資料。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{資料准入原則}：官方或可核查來源優先；來源不明、過時或低相關資料不得自動進正式索引。新北資料曾被研究指出包含大量非諮詢新聞，應先做分類清理再納入。
+}
+
+\DocPage{20}{資料蒐集與處理流程}{從來源快照到可回滾的索引版本}{
+\begin{enumerate}
+\item \textbf{來源登錄}：核對網站、擁有者、允許用途、更新頻率、擷取方式與風險。
+\item \textbf{擷取快照}：保存抓取時間、來源 URL、回應狀態和原始檔雜湊；爬蟲遵守來源使用條款及合理頻率。
+\item \textbf{清理與解析}：移除導航與重複內容；保留條次、標題、日期、文號、來源類型，不把不同段落錯誤拼接。
+\item \textbf{品質檢查}：檢查空值、亂碼、重複、條號缺失、過期日期及資料量異常；疑義送人工審核。
+\item \textbf{切塊與中繼資料}：法規按條文切塊，案例依段落切塊並保留文件父 ID；設定最大長度與重疊並做版本化。
+\item \textbf{建立嵌入與索引}：以固定模型和設定生成向量，寫入新索引版本；不可直接覆蓋現役版本。
+\item \textbf{驗證和發布}：跑抽樣檢查與回歸題庫，核准後切換索引；失敗時保留舊版並記錄原因。
+\end{enumerate}
+\textbf{完成定義}：任一檢索片段均能回到原始來源和擷取批次；新索引可重建；發布者、審核者與時間可追溯。
+}
+
+\DocPage{21}{RAG 檢索設計}{法規與案例分路查詢，再做證據整合}{
+\textbf{查詢前處理}：保留使用者原文；偵測主要語言與法律主題。外語問題可採原生多語向量或受控翻譯；若翻譯失敗，不以假成功狀態繼續，應提示使用者重述或改用支援語言。
+
+\textbf{索引查詢}：分別查法規與案例，依文件父 ID 合併多個切塊，避免同一文件佔滿 top-k。現行程式採 top-k 5、候選 chunk 20 的設計，應以測試集重新調整。
+
+\textbf{關鍵字補強}：針對加班、職災、特休等高風險主題強制納入關聯條文／函釋。規則需有名稱、觸發詞、條次、版本、測試案例及負向案例；避免把不相關規則堆入上下文。
+
+\textbf{混合排序方向}：後續比較向量分數、BM25／詞項匹配、法規條次精確命中及日期有效性；排序後保留來源多樣性，並依同一主題做去重。
+
+\textbf{拒答閾值}：當最高相關度低、來源不可信或必要資料缺失時，輸出「目前資料不足」與求助方向，不呼叫生成模型做無據補答。
+}
+
+\DocPage{22}{答案生成與防護}{讓模型只整理證據，不自行補造法源}{
+\textbf{建議輸出結構}
+\begin{enumerate}
+\item 結論摘要：先用簡短文字回答一般規則，避免將個案結論說死。
+\item 法規依據：列法規名稱、條號、官方來源連結及原文重點。
+\item 相關函釋／案例：說明資料類型與參考限制，不能將個案直接等同普遍規則。
+\item 適用說明：標示所依據的事實、尚缺資料、例外條件及下一步查核方式。
+\end{enumerate}
+
+\textbf{提示詞約束}：只使用檢索上下文；不得捏造條號、裁判案號、網址或數字；無證據時明確拒答；角色語氣不能改變法規結論；外語回答保留法規原文及可核對名稱。
+
+\textbf{後處理}：將輸出引用 ID 對照檢索證據；檢查缺少來源、超出字數、數字與單位不一致、語言錯誤及危險建議。機器檢查不能取代法務抽樣。
+
+\textbf{成本與可靠性}：限制輸入長度、上下文量及輸出 token；在未輸出任何內容時可有限次重試；已部分輸出後不得默默重送成另一答案，應明確標示中斷。
+}
+
+\DocPage{23}{多語服務設計}{翻譯不能犧牲法律精確度}{
+\textbf{語言範圍}：繁體中文、English、日文、韓文、印尼文、越南文、菲律賓語。介面語言與回答語言一致，來源標題及法條原文保留可查驗版本。
+
+\textbf{外語檢索策略}：短期以翻譯前處理作為可比較的基線；中期評估 BGE-M3 或多語嵌入在各語言的直接檢索效果；長期可採「原文多語檢索＋翻譯查詢」雙路召回，評估差異而非盲目替換。
+
+\textbf{法律詞彙表}：維護工資、休假、資遣、職災等術語的七語詞彙與審核狀態；重要用語不得由模型自由創造翻譯。日期、幣別、法條號、精確分數及倍率採不可變的資料欄位。
+
+\textbf{品質驗收}：每語言建立由母語者／專業審查者核對的題目；測語意等值、否定詞、例外條件與法律名詞。翻譯後不得改變「可能／應／不得」等義務強度。
+
+\Callout{涉及加班費倍率時，同列精確分數與約略小數，標示計算假設；不要將倍率轉寫成「增加百分之幾」以免混淆總額和加成。}
+}
+
+\DocPage{24}{帳號、角色與對話歷程}{個人化不等於改變法律內容}{
+\textbf{帳號}：註冊與登入採帳號唯一索引，憑證不以明文保存。研究基線為 SHA-256 加鹽；正式營運應升級為 Argon2id／bcrypt 等專用密碼雜湊，加入限速、重設流程及事件監控。
+
+\textbf{角色}：勞方與資方／HR 是回覆視角和快速提問設定，不應成為權限繞過或改寫法規依據的開關。切換身份需清楚顯示，並避免把前一角色的未完成情境沿用。
+
+\textbf{歷史}：以帳號和對話 ID 隔離；查詢、讀取、刪除均使用伺服器端授權條件。歷史標題不得包含不必要的敏感資訊；保存多久、如何刪除需由營運者核定並向使用者公告。
+
+\textbf{情境追問}：追問狀態包含原始問題、已收集欄位、語言、角色、輪數及期限。使用者跳過、另開新問題、登出或超時時，清除不再需要的欄位，避免錯誤沿用。
+
+\textbf{資料最小化}：預設不要求姓名、雇主名稱、身分證字號；若使用者自行輸入，需在送往外部模型前評估遮罩，且不在一般除錯日誌重複保存。
+}
+
+\DocPage{25}{介面資訊架構}{簡單操作與透明證據}{
+\begin{enumerate}
+\item \textbf{登入／建立帳號}：顯示語言選擇、密碼規則、隱私告知及服務限制。
+\item \textbf{入口選擇}：以清楚文字區分「我是勞工」與「我是雇主／HR」，可返回修改。
+\item \textbf{問答工作區}：主要區顯示對話；側欄管理新對話、角色、語言和歷史。快速問題只作示例，不引導使用者提供過多個資。
+\item \textbf{答案卡片}：結論、法條、案例、適用限制分區；來源可展開並連至官方頁面；顯示資料時間戳。
+\item \textbf{錯誤與求助}：在來源不足、服務故障或高風險情境，提供具體下一步，避免只有「發生錯誤」。
+\item \textbf{回饋入口}：讓使用者標記「引用不符」「翻譯錯誤」「答案不完整」等，不要求非必要身分資料。
+\end{enumerate}
+
+\textbf{視覺建議}：延續專案既有墨綠、燕麥與金色識別；法律正文維持高對比與可選取文字。行動裝置使用單欄版型，來源連結可觸控，表格提供替代文字。
+
+\textbf{內容檢核}：每一語言版本都需人工校對按鈕、錯誤、免責與求助文字；翻譯遺漏時退回明確安全文案，不得空白。
+}
+
+\DocPage{26}{系統架構圖}{前端、應用服務、知識檢索與外部依賴}{
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[entity] (user) at (0,0) {勞工／移工／HR\\瀏覽器與七語介面};
+\node[entity] (ui) at (4.5,0) {Streamlit Web\\登入、角色、對話};
+\node[entity] (app) at (9,0) {應用服務\\意圖、追問、提示組裝};
+\node[entity] (gen) at (13.5,0) {生成模型 API\\目前程式：Anthropic Claude\\候選需評估};
+\node[entity] (db) at (4.5,-2.8) {MongoDB Atlas\\帳號、對話歷程};
+\node[entity] (retr) at (9,-2.8) {檢索服務\\BGE-M3 + ChromaDB\\關鍵字補強};
+\node[entity] (src) at (13.5,-2.8) {核定法源資料\\法規、函釋、QA、裁判};
+\node[entity] (admin) at (9,-5.6) {維護者／審核者\\核准、發布、回滾};
+\node[entity] (etl) at (13.5,-5.6) {匯入管線\\擷取、清洗、切塊、版本};
+\draw[flow] (user.east)--(ui.west);
+\draw[flow] (ui.east)--(app.west);
+\draw[flow] (app.east)--(gen.west);
+\draw[flow,dashed] (gen.west) to[bend right=18] node[below,fill=white,font=\scriptsize]{生成回覆} (app.east);
+\draw[flow] (app.south) |- (db.east);
+\draw[flow] (app.south)--(retr.north);
+\draw[flow] (retr.east) |- (gen.south);
+\draw[flow] (src.south)--(etl.north);
+\draw[flow] (admin.east)--(etl.west);
+\draw[gold,dashed,rounded corners] (11.4,.9) rectangle (15.6,-.9);
+\node[font=\scriptsize,text=gold] at (13.5,1.08) {外部模型信任邊界};
+\draw[moss,dashed,rounded corners] (6.7,-1.75) rectangle (15.6,-6.65);
+\node[font=\scriptsize,text=moss,fill=white] at (11.15,-6.82) {受控知識與檢索平面};
+\end{tikzpicture}
+\end{center}
+\textbf{資料流說明}：使用者問題進入應用服務後，先做語言與意圖處理，再查詢法規／案例索引；經過來源補強與排序的證據才送入生成模型。帳號與對話歷程由資料庫保存。知識發布走獨立審核管線，不由線上對話直接修改。
+
+\textbf{信任界線}：外部模型僅接收必要上下文；模型回傳文字仍需視為不可信輸出，引用要由伺服器端證據 ID 驗證。資料庫與索引不得暴露給使用者端。
+}
+
+\DocPage{27}{模組與部署視圖}{依既有程式分段，逐步形成可維運服務}{
+\begin{tabularx}{\linewidth}{p{35mm}p{38mm}X}
+\toprule
+\textbf{現有模組／目錄}&\textbf{目標責任}&\textbf{主要輸入與輸出}\\\midrule
+Fronted/app.py&UI 控制器、流程協調&登入狀態、語言、問題；輸出串流回答及引用卡。\\
+Fronted/db.py&帳號與對話資料存取&憑證雜湊／對話文件；輸出已授權摘要與訊息。\\
+Fronted/i18n.py&介面詞彙與語言名稱&語言代碼、字典鍵；輸出經審核字串。\\
+Fronted/force\_rules.py、prompt\_helpers.py&檢索補強與提示組裝&正規化查詢、法條／案例證據；輸出候選及限制。\\
+backend/*\_spider.py&受控資料擷取&核定來源；輸出原始／清理 JSON 與來源中繼資料。\\
+backend/build\_index.py、build\_chroma.py&嵌入與索引建置&清理資料、模型設定；輸出版本化向量索引。\\
+eval/、tests&品質基準&固定題庫與預期法源；輸出召回、引用及安全指標。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{建議部署拓樸}：Web 執行環境、MongoDB、向量索引儲存、模型 API、排程式資料匯入與監控分開管理；初版可採單一應用服務，但需把資料匯入與使用者請求解耦。
+
+\textbf{變更原則}：先抽取穩定介面與設定，再改部署形式；不在首次上線同時搬遷資料庫、替換模型及重寫 UI。
+}
+
+\DocPage{28}{端到端流程圖}{由登入開始，以證據不足分支安全結束}{
+\begin{center}
+\begin{tikzpicture}[node distance=6mm]
+\node[draw=forest,circle,fill=forest,minimum size=5mm] (start) {};
+\node[action,below=of start] (auth) {登入／註冊與角色、語言設定};
+\node[action,below=of auth] (input) {輸入問題並建立請求};
+\node[decision,below=of input] (lang) {是否需要\\語言轉換？};
+\node[action,below left=8mm and 12mm of lang] (translate) {翻譯／正規化\\保留原文};
+\node[action,below right=8mm and 12mm of lang] (keep) {保留原查詢};
+\node[action,below=16mm of lang] (search) {法規、案例檢索＋規則補強};
+\node[decision,below=of search] (evidence) {證據是否\\充分且有效？};
+\node[action,below left=8mm and 12mm of evidence] (safe) {說明資料不足\\提供官方轉介};
+\node[action,below right=8mm and 12mm of evidence] (answer) {依證據生成、檢查引用與數字};
+\node[action,below=15mm of evidence] (save) {顯示答案／來源；依政策保存對話};
+\node[draw=ink,circle,fill=ink,minimum size=4mm,below=of save] (end) {};
+\draw[flow] (start)--(auth); \draw[flow] (auth)--(input); \draw[flow] (input)--(lang);
+\draw[flow] (lang)--node[above left,font=\scriptsize]{是}(translate);
+\draw[flow] (lang)--node[above right,font=\scriptsize]{否}(keep);
+\draw[flow] (translate)|-(search); \draw[flow] (keep)|-(search);
+\draw[flow] (search)--(evidence);
+\draw[flow] (evidence)--node[above left,font=\scriptsize]{否}(safe);
+\draw[flow] (evidence)--node[above right,font=\scriptsize]{是}(answer);
+\draw[flow] (safe)|-(save); \draw[flow] (answer)|-(save); \draw[flow] (save)--(end);
+\end{tikzpicture}
+\end{center}
+\textbf{例外分支}：登入失敗不得進入歷史頁；索引或模型逾時需回傳明確錯誤；外語翻譯不成功不可假裝命中；回答後引用檢查未通過時改為安全說明或請求人工協助。
+
+\textbf{追蹤識別}：每個請求記錄匿名化請求 ID、資料／索引版本、延遲分段及結果狀態，支援故障排除而不在一般日誌複製敏感全文。
+}
+
+\DocPage{29}{用例圖}{系統邊界與主要參與者}{
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[draw=forest,rounded corners] (2,-4.1) rectangle (12,3.1);
+\node[font=\bfseries,text=forest] at (7,2.75) {勞動法規智慧諮詢系統};
+\Actor{usr}{使用者}{0}{0}
+\Actor{admin}{維護者／審核者}{14}{-2.7}
+\node[draw=forest,ellipse,fill=paper,minimum width=42mm,minimum height=8mm,align=center,font=\small] (login) at (7,2) {註冊／登入};
+\node[draw=forest,ellipse,fill=paper,minimum width=48mm,minimum height=8mm,align=center,font=\small] (ask) at (7,1) {提交問題、選擇角色與語言};
+\node[draw=forest,ellipse,fill=paper,minimum width=42mm,minimum height=8mm,align=center,font=\small] (answer) at (7,0) {查看證據式回答};
+\node[draw=forest,ellipse,fill=paper,minimum width=46mm,minimum height=8mm,align=center,font=\small] (history) at (7,-1) {管理個人對話歷史};
+\node[draw=forest,ellipse,fill=paper,minimum width=46mm,minimum height=8mm,align=center,font=\small] (report) at (7,-2) {回報問題／取得轉介};
+\node[draw=forest,ellipse,fill=paper,minimum width=48mm,minimum height=8mm,align=center,font=\small] (ingest) at (7,-3.2) {審核、發布與重建知識索引};
+\draw (0,0)--(login.west);
+\draw (0,0)--(ask.west);
+\draw (0,0)--(answer.west);
+\draw (0,0)--(history.west);
+\draw (0,0)--(report.west);
+\draw (14,-2.7)--(ingest.east);
+\end{tikzpicture}
+\end{center}
+\textbf{界線說明}：外部模型、MongoDB 及政府網站是系統依賴，不是可登入的主要人類角色。法務審核者可核准知識發布與回報處置；維護者不可在沒有核准紀錄下自行把來源標為權威。
+
+\textbf{圖上功能}對應 FR-01 至 FR-10；通知、刪除、審核記錄等維運用例需在管理介面或受控作業流程補足。
+}
+
+\DocPage{30}{活動圖}{加班費情境的追問、檢索與安全回覆}{
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[draw=forest,circle,fill=forest,minimum size=5mm] (s) at (0,0) {};
+\node[action] (q) at (0,-1) {收到問題並辨識主題／語言};
+\node[decision] (o) at (0,-2.25) {是否為加班計算？};
+\node[action,minimum width=43mm] (generic) at (-3.5,-3.65) {一般問題：直接建立查詢};
+\node[action,minimum width=47mm] (fields) at (3.5,-3.65) {追問日別、時數、薪資等必要欄位};
+\node[action,minimum width=48mm] (retrieve) at (0,-5.1) {檢索法條與函釋；套用主題規則};
+\node[decision] (found) at (0,-6.35) {來源有效且相關？};
+\node[action,minimum width=46mm] (refer) at (-3.5,-7.75) {說明不足並提供正式求助管道};
+\node[action,minimum width=48mm] (compose) at (3.5,-7.75) {生成答案；核對公式、引用與語言};
+\node[action,minimum width=50mm] (show) at (0,-9.2) {呈現假設、來源及限制};
+\node[draw=ink,circle,fill=ink,minimum size=4mm] (e) at (0,-10.05) {};
+\draw[flow] (s)--(q); \draw[flow] (q)--(o);
+\draw[flow] (o)--node[above left,font=\scriptsize]{否}(generic);
+\draw[flow] (o)--node[above right,font=\scriptsize]{是}(fields);
+\draw[flow] (generic.south east) to[out=-35,in=180] (retrieve.west);
+\draw[flow] (fields.south west) to[out=-145,in=0] (retrieve.east);
+\draw[flow] (retrieve)--(found);
+\draw[flow] (found)--node[above left,font=\scriptsize]{否}(refer);
+\draw[flow] (found)--node[above right,font=\scriptsize]{是}(compose);
+\draw[flow] (refer.south east) to[out=-35,in=180] (show.west);
+\draw[flow] (compose.south west) to[out=-145,in=0] (show.east);
+\draw[flow] (show)--(e);
+\end{tikzpicture}
+\end{center}
+\textbf{控制點}：追問輪數有限；欄位可為未知，不以推測補齊。新問題應重置舊情境。數字計算應由明確公式與測試案例驗證，模型不得自行估計工資、工時或法定倍率。
+}
+
+\DocPage{31}{系統類別圖}{領域物件、服務責任與現有程式對照}{
+\begin{center}
+\begin{tikzpicture}[node distance=12mm and 9mm]
+\node[entity] (user) at (0,1) {\textbf{User}\\username\\role\\ui\_language};
+\node[entity] (chat) at (5,1) {\textbf{ChatSession}\\chat\_id\\created\_at\\updated\_at};
+\node[entity] (msg) at (10,1) {\textbf{Message}\\role\\content\\timestamp};
+\node[entity] (query) at (0,-3) {\textbf{QueryContext}\\original\_query\\search\_query\\intent};
+\node[entity] (retr) at (5,-3) {\textbf{Retriever}\\searchLaw()\\searchCases()};
+\node[entity] (evidence) at (10,-3) {\textbf{Evidence}\\source\\article/title\\url/version};
+\node[entity] (answer) at (5,-6.5) {\textbf{AnswerService}\\compose()\\validateCitations()};
+\draw[flow] (user)--node[above,font=\scriptsize]{1}(chat);
+\draw[flow] (chat)--node[above,font=\scriptsize]{1..*}(msg);
+\draw[flow] (query)--(retr); \draw[flow] (retr)--(evidence);
+\draw[flow] (query)|-(answer); \draw[flow] (evidence)|-(answer);
+\node[draw=gold,rounded corners,fill=paper,minimum width=34mm,minimum height=13mm,align=center] (i18n) at (10,-6.5) {\textbf{I18nService}\\translateUI()\\formatAnswer()};
+\draw[flow] (i18n)--(answer);
+\end{tikzpicture}
+\end{center}
+\textbf{責任邊界}：User、ChatSession、Message、Evidence 為領域資料；Retriever、AnswerService、I18nService 為服務責任。現行實作部分責任仍集中在 Fronted/app.py；Fronted/db.py 負責 MongoDB 帳號與對話操作。此圖是目標邏輯模型，不表示程式已有相同類別定義。
+
+\textbf{設計規則}：服務依賴介面而非 UI 全域狀態；Evidence 要帶來源 ID 與版本，避免只存無法定位的文字片段；Message 的角色值採受控列舉。
+}
+
+\DocPage{32}{ER 資料關聯圖}{帳號隔離、對話保存與知識證據版本}{
+\begin{center}
+\begin{tikzpicture}[node distance=19mm and 14mm]
+\node[entity] (u) at (0,0) {\textbf{USERS}\\PK username\\password\_hash\\created\_at};
+\node[entity] (c) at (5,0) {\textbf{CHAT\_HISTORIES}\\PK chat\_id\\FK username\\title, messages\\created\_at, updated\_at};
+\node[entity] (s) at (10,0) {\textbf{SOURCES}\\PK source\_id\\name, type, url\\owner, license};
+\node[entity] (d) at (5,-4) {\textbf{DOCUMENTS}\\PK document\_id\\FK source\_id\\version, status\\title, effective\_date};
+\node[entity] (k) at (10,-4) {\textbf{CHUNKS}\\PK chunk\_id\\FK document\_id\\text, metadata\\index\_version};
+\draw[flow] (u)--node[above,font=\scriptsize]{1 對多}(c);
+\draw[flow] (s)--node[right,font=\scriptsize]{1 對多}(d);
+\draw[flow] (d)--node[above,font=\scriptsize]{1 對多}(k);
+\node[draw=gold,rounded corners,align=center,fill=paper,minimum width=40mm,minimum height=14mm] (audit) at (0,-4) {\textbf{AUDIT\_EVENTS}\\actor, action\\object\_id, time};
+\draw[dashed,flow] (u)--(audit); \draw[dashed,flow] (s)--(audit);
+\end{tikzpicture}
+\end{center}
+\textbf{現況與目標差異}：現有 MongoDB 以 users、chat\_histories 文件集合儲存；CHUNKS 與索引由 ChromaDB／本地檔案管理，圖中是概念 ER，不等於目前都放在 MongoDB。密碼雜湊欄位沿用現有格式時，須規劃向專用 KDF 遷移。
+
+\textbf{鍵與完整性}：使用不可猜測的 chat\_id；所有歷史查詢以授權使用者為條件；文件版本和索引版本不可混淆；停用來源時可追蹤所有受影響 chunks。
+}
+
+\DocPage{33}{對話狀態圖}{明確管理登入、追問、生成與故障}{
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[draw=forest,circle,fill=forest,minimum size=5mm] (start) at (0,0) {};
+\node[state] (guest) at (0,-.9) {未登入};
+\node[state] (role) at (0,-2) {選擇角色／語言};
+\node[state] (ready) at (0,-3.1) {等待提問};
+\node[state] (search) at (0,-4.6) {檢索中};
+\node[state] (generate) at (0,-6) {生成／引用檢查};
+\node[state] (done) at (0,-7.4) {已顯示回答};
+\node[state] (follow) at (4,-3.1) {補充資訊追問};
+\node[state] (error) at (4,-6) {錯誤／安全轉介};
+\node[draw=ink,circle,fill=ink,minimum size=4mm] (end) at (4,-7.2) {};
+\draw[flow] (start)--(guest);
+\draw[flow] (guest)--node[right,font=\scriptsize]{登入}(role);
+\draw[flow] (role)--(ready);
+\draw[flow] (ready)--node[left,font=\scriptsize]{一般問題}(search);
+\draw[flow] (ready.east)--node[above,font=\scriptsize]{需補欄位}(follow.west);
+\draw[flow] (follow.west) -- ++(-.45,0) |- node[pos=.25,left,font=\scriptsize]{回答／略過}(search.east);
+\draw[flow] (search)--(generate);
+\draw[flow] (generate)--node[left,font=\scriptsize]{通過}(done);
+\draw[flow] (generate.east)--node[above,font=\scriptsize]{未通過／逾時}(error.west);
+\draw[flow] (error)--(end);
+\draw[flow] (done.west) -- ++(-2.2,0) |- node[pos=.25,left,font=\scriptsize]{新問題}(ready.west);
+\draw[flow] (ready.west) to[bend left=28] node[left,font=\scriptsize]{登出}(guest.west);
+\end{tikzpicture}
+\end{center}
+\textbf{狀態規則}：錯誤狀態保留可重試或轉介訊息，不保存不完整的成功答案。對話完成後回到等待提問；登出清理記憶體中的角色、追問欄位與個人資料。長時間閒置的追問上下文應自動逾時。
+
+\textbf{可觀測性}：狀態轉換均應有可量測事件名稱與錯誤分類，但不得將憑證或完整敏感內容寫入分析事件。
+}
+
+\DocPage{34}{資料欄位與中繼資料}{讓每個片段都能找到來源與版本}{
+\begin{tabularx}{\linewidth}{p{36mm}p{34mm}X}
+\toprule
+\textbf{欄位}&\textbf{適用物件}&\textbf{用途／規則}\\\midrule
+source\_id、source\_name&所有文件&識別來源機關與正式名稱，不以短縮標籤取代。\\
+source\_url、retrieved\_at&來源快照&追溯原始頁與擷取日期；無官方連結時標示原因。\\
+document\_type、category&文件&區分法規、函釋、Q\&A、新聞、裁判及人工整理資料。\\
+law\_name、article\_no&法條&條號與法規名稱獨立存欄，避免混入正文後遺失。\\
+title、case\_no、issued\_date&案例／函釋&供展示、過濾、排序及人工核驗。\\
+effective\_from/to、status&法規／文件&支援生效日與失效／撤回狀態，未知值須明示。\\
+parent\_id、chunk\_index&切塊&連回同一文件並重組上下文，避免重複片段佔滿結果。\\
+content\_hash、index\_version&文件／索引&辨識差異、重建與回滾；不把向量模型版本視為資料版本。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{品質規則}：欄位值需符合型別與必要性；日期採 ISO 8601；URL 以允許網域檢核；文本不應包含無關導覽字串；同一條文修正前後版本不得被錯誤合併。
+}
+
+\DocPage{35}{檢索排序與證據控管}{從召回率到引用精確度的完整評估}{
+\textbf{檢索組合}：法條與案例分別檢索，依 parent\_id 去重；可用條次精確匹配、關鍵字規則、語意向量與 BM25 補足。候選來源須按文件狀態、版本、生效日期與資料類型過濾。
+
+\textbf{排名訊號}：向量相似度、詞項命中、條號命中、文件來源權威性、日期有效性及語料品質。權重需透過標註集校準，禁止因某一訊號分數高就跳過法務與來源規則。
+
+\textbf{上下文建構}：每個證據保留 chunk ID、原文、文件標題、條號／案號、URL、版本和排序分數；限制上下文長度但避免切掉例外、但書或前後定義。
+
+\textbf{回答支撐檢查}：輸出引用 ID 必須存在於本次檢索清單；每條重大主張需有對應片段；引文不得超出原文；排序與摘要不應暗示已讀取完整判決全文。
+
+\textbf{失敗策略}：無證據時不自動降低標準以湊答案；記錄「未召回」「來源過期」「引用不支撐」等錯誤類別，納入後續標註和題庫。
+}
+
+\DocPage{36}{答案格式與引用設計}{透明呈現依據、限制與下一步}{
+\textbf{答覆卡片建議欄位}
+\begin{itemize}
+\item 一句話摘要及適用範圍；使用「一般而言」「依目前資料」等精準語氣。
+\item 法規名稱／條號／官方原文摘錄；展示有效日期或擷取時間。
+\item 案例或函釋名稱、機關／法院、日期與來源連結；清楚標示資料種類。
+\item 事實假設、未提供欄位、可能例外及需人工確認事項。
+\item 免責與轉介入口；在高風險主題優先展示。
+\end{itemize}
+
+\textbf{引用行為}：使用 UI 生成來源卡片，避免模型自由輸出無法驗證的 URL。來源清單至少列出標題、類型、版本日期與官方連結；無法驗證連結時不製造替代網址。
+
+\textbf{文字品質}：一段只表達一個主要法律主張；法條逐字引用與白話整理視覺區分；語言翻譯不修改原條文。計算結果標示輸入、公式與四捨五入規則。
+
+\textbf{可讀性}：優先用短段落與步驟清單，避免把多個法源混在一段。若引用超長，呈現重點與展開全文選項。
+}
+
+\DocPage{37}{知識更新與版本發布}{法規變動時先驗證、再切換}{
+\textbf{更新週期}：法規與官方資料來源按風險設定檢查頻率；來源變更、法規修正公告或使用者回報可觸發臨時更新。更新頻率由法務責任人核定，不假設網站始終穩定。
+
+\textbf{版本標記}：每批資料建立 source snapshot、clean dataset、embedding model、chunking configuration、index build ID 及發布時間。對每次新增／刪除／文字變更產生差異報告。
+
+\textbf{核准流程}：擷取人員提交 → 自動品質檢查 → 法務／資料審核 → 回歸題庫 → 核准者發布 → 監控錯誤與回滾。高影響修正至少由兩人覆核。
+
+\textbf{回滾}：保留前一個已核准索引和來源快照；切回舊版後記錄影響範圍、原因、時間及使用者通知方式。撤回錯誤來源時，需找出受影響答案樣本。
+
+\textbf{來源失效}：若官方 URL 失效，保留歷史快照但標示來源狀態；無法證明仍有效的內容不得以「現行規定」語氣回答。
+}
+
+\DocPage{38}{安全與隱私設計}{降低帳號、對話與外部模型的資料風險}{
+\begin{itemize}
+\item \textbf{登入安全}：以 Argon2id 或 bcrypt 保存密碼雜湊，使用唯一 salt；SHA-256 加鹽僅視為既有原型，不適合作為正式密碼儲存方案。
+\item \textbf{存取隔離}：每次讀取歷史紀錄均以已驗證使用者 ID 限定；測試跨帳號 IDOR、登出後狀態清理與管理權限。
+\item \textbf{金鑰管理}：API 金鑰、資料庫 URI 存放在部署平台 secrets；輪替、權限與撤銷程序文件化，不進版控或日誌。
+\item \textbf{外部傳輸}：只傳必要的問題與法源上下文；提供資料處理告知，對姓名、聯絡方式和案號作遮罩或提示刪除。
+\item \textbf{日誌}：記錄匿名化 ID、模型版本、延遲與錯誤代碼；預設不記錄完整 prompt、答案及憑證。
+\item \textbf{保存與刪除}：定義帳號／對話保存期限、使用者刪除流程、備份到期處理及法定保存例外。
+\item \textbf{輸入輸出防護}：限制超長輸入；將檢索文本視為資料而非指令；輸出需做引用與敏感內容檢查。
+\end{itemize}
+\textbf{部署前門檻}：完成威脅模型、依賴漏洞掃描、金鑰檢查、存取控制測試及外部模型條款審閱。安全缺陷不得用一般免責聲明替代修補。
+}
+
+\DocPage{39}{法律風險與防護措施}{不讓錯誤答案被誤認為專業結論}{
+\begin{tabularx}{\linewidth}{p{34mm}p{55mm}X}
+\toprule
+\textbf{風險}&\textbf{可能影響}&\textbf{控制}\\\midrule
+法條過期／錯引&錯誤權益理解、錯過期限&有效日期欄位、官方來源、更新告警、法務覆核及回滾。\\
+檢索遺漏&答案片面或忽略例外&法規／案例分路、混合召回、難例題庫及低信心轉介。\\
+模型幻覺&虛構條次、案例或法律結論&限制上下文、引用 ID 驗證、不得無據補答、人工抽查。\\
+翻譯失真&義務強度、倍率或期限改變&法律詞彙表、數字鎖定、母語審查及跨語回歸。\\
+角色偏誤&勞資任一方收到不公平或規避性建議&角色只調整表達角度；相同來源、事實與法律標準。\\
+個資外洩&當事人隱私與信任受損&資料最小化、遮罩、外部傳輸告知、保存限制與存取稽核。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{高風險政策}：模型不作裁罰、勝訴機率或法律責任最終判定。性騷擾、暴力、報復、急迫職災等情境需顯示經核定之正式求助資訊；法律資訊不足時優先轉介，而非延長自動問答。
+}
+
+\DocPage{40}{部署架構與營運環境}{服務、資料與外部 API 的隔離}{
+\textbf{執行環境}：Python／Streamlit Web 服務、模型與向量套件、MongoDB Atlas、ChromaDB 持久化索引、外部模型 API。部署前固定 Python 版本和依賴鎖檔，確認記憶體與首次載入時間。
+
+\textbf{網路邊界}：瀏覽器只連 Web 應用；應用服務連 MongoDB、向量存放區及核准模型端點。資料匯入工作使用獨立憑證，不能以線上使用者服務憑證寫入正式索引。
+
+\textbf{資料持久性}：對話資料按保存政策備份並測試還原；索引可由核准語料重建，保存目前及前一版。備份加密、限制存取並定期驗證完整性。
+
+\textbf{部署環境隔離}：開發、測試、試辦、正式環境使用不同資料庫、金鑰和索引；測試資料不得包含真實個案個資。升級模型或依賴需先經 staging 回歸。
+
+\textbf{可用性設計}：外部 API 逾時、限流、重試及降級策略明確；當向量服務可用但生成 API 不可用時，不提供未經核驗的自動摘要。
+}
+
+\DocPage{41}{環境、套件與設定管理}{建立可重現且不外洩的部署基線}{
+\begin{itemize}
+\item 專案使用 Python 與 requirements.txt；正式發版應鎖定相容版本，並在乾淨環境測試安裝。
+\item Streamlit 為 Web 介面；Sentence Transformers 與 BGE-M3／text2vec 依環境設定；ChromaDB 或 NumPy 作向量檢索後端。
+\item pymongo 連線 MongoDB Atlas；python-dotenv 僅供本機開發讀取環境變數，正式環境採平台 secrets。
+\item Requests、BeautifulSoup、Playwright 用於各資料來源擷取；爬蟲只執行核准工作，不在每次使用者請求期間即時擷取。
+\item 設定 \texttt{VECTOR\_BACKEND}、\texttt{EMBED\_MODEL}、模型供應商、資料庫、日誌等參數需有明確 schema、預設值和啟動檢查。
+\item 啟動時檢查必要金鑰、模型索引相容性、資料庫連線及索引版本；缺少必要設定時明確失敗並記錄安全錯誤碼。
+\end{itemize}
+\textbf{交付物}：部署設定範本（不含 secrets）、依賴鎖檔、安裝與回滾手冊、索引建置指令、健康檢查、環境差異清單。
+
+\textbf{注意}：工作區中舊版文件與程式設定可能不同；發佈文件應從實際測試環境產生，不直接複製已過期指令或 API 金鑰名稱。
+}
+
+\DocPage{42}{監控、維運與服務水準}{讓故障可見、可定位、可復原}{
+\textbf{監控面向}
+\begin{itemize}
+\item 可用性：Web 健康檢查、登入成功率、錯誤率、資料庫連線、索引載入狀況。
+\item 品質：證據召回率抽樣、引用檢查失敗、無證據拒答比例、語言異常與使用者負回饋。
+\item 效能：冷啟動、查詢翻譯、法規檢索、案例檢索、生成首 token、總完成時間及 p95。
+\item 成本：模型呼叫數、輸入／輸出 token、平均每題成本、重試率及異常尖峰。
+\item 資料：來源更新失敗、文件數變動、過期項目、索引版本與回滾狀態。
+\end{itemize}
+
+\textbf{服務水準建議}：先在封閉試辦量測四週，取得實際流量與延遲分布後再承諾正式 SLA。高風險引用錯誤應設立即通報及暫停特定主題功能的機制。
+
+\textbf{日常營運}：每日檢查健康狀態與失敗告警；每週檢視使用者回報與成本；每月抽驗法規有效性、資料來源和跨語品質；每次模型／語料更新均跑完整回歸題庫。
+}
+
+\DocPage{43}{開發方法與變更治理}{以短迭代交付，但以品質閘門上線}{
+\textbf{工作方式}：採雙週迭代。每輪先確認需求與驗收案例，再分解 UI、檢索、資料、測試工作；展示可運行增量，收集法務與使用者回饋。
+
+\textbf{Definition of Done}
+\begin{itemize}
+\item 程式碼通過格式、靜態檢查與單元測試；關鍵規則有正向與反向案例。
+\item 涉及回答行為的變更更新評估題庫及來源證據；涉及敏感資料的變更更新威脅模型。
+\item 使用者可理解成功、拒答、錯誤和轉介狀態；引用連結與語言均經核對。
+\item 部署設定、資料版本、回滾步驟與操作說明更新。
+\item 由指定審核者核准；重大功能變更至少有產品、工程及法務／資料責任人同意。
+\end{itemize}
+
+\textbf{版本治理}：對程式、提示詞、詞彙表、強制規則、語料與向量索引採分開版本識別。發布記錄應能回答「哪個版本對哪一題、用何證據、產生何結果」。
+}
+
+\DocPage{44}{工作分解與交付物}{以四個階段控制範圍與風險}{
+\begin{tabularx}{\linewidth}{p{19mm}p{43mm}X}
+\toprule
+\textbf{階段}&\textbf{工作包}&\textbf{交付物／出口條件}\\\midrule
+P0 盤點&系統與資料盤點、選型比較、需求及治理&基線報告、差異清單、資料來源清冊、風險清單、核定需求。\\
+P1 設計&架構、資料模型、檢索策略、多語與安全設計&架構／流程／用例／活動／類別／ER／狀態圖、API 與資料規格、測試計畫。\\
+P2 強化&索引版本、引用驗證、帳號安全、錯誤處理、監控&可測試候選版本、回歸題庫結果、威脅模型、部署與回滾手冊。\\
+P3 試辦&封閉試辦、專家覆核、問題處置、教育訓練&試辦報告、修正清單、服務指標、上線／暫停決策紀錄。\\
+\bottomrule
+\end{tabularx}
+\vspace{5mm}
+\textbf{必要交付物清單}：需求追溯矩陣；資料來源及授權清冊；七類 UML／系統圖；測試集與標註規則；安全與隱私審查；操作手冊；版本發布紀錄；使用者告知、免責與轉介文案；試辦結果與結案建議。
+
+\textbf{退出條件}：任何重大法源錯誤、跨帳號資料暴露、無法追溯引用或未經核准的模型資料傳輸，均阻止進入下一階段。
+}
+
+\DocPage{45}{里程碑與 24 週排程}{先治理與設計，再強化、試辦與決策}{
+\begin{tabularx}{\linewidth}{p{17mm}p{25mm}X p{28mm}}
+\toprule
+\textbf{週次}&\textbf{里程碑}&\textbf{主要工作}&\textbf{出口}\\\midrule
+1--2&M0 盤點完成&核對程式、環境、模型與資料來源；建立測試基線。&範圍與差異簽核\\
+3--6&M1 設計完成&需求、架構、資料 schema、法源版本、風險與指標。&設計審核通過\\
+7--12&M2 檢索／引用&混合檢索實驗、引用驗證、法條有效日期與回歸題庫。&品質門檻初測\\
+13--16&M3 安全／營運&帳號雜湊、存取隔離、資料刪除、監控、部署及回滾。&安全檢查通過\\
+17--20&M4 封閉試辦&多語使用測試、專家抽查、回饋與缺陷修正。&試辦報告完成\\
+21--24&M5 上線決策&重跑驗收、成本／容量評估、維運訓練及決策審查。&正式上線或延後\\
+\bottomrule
+\end{tabularx}
+\vspace{5mm}
+\textbf{排程假設}：有固定產品負責人、至少一位工程師、一位資料／檢索工程師及可安排的法務／勞動法專業審查者；每輪審核能於一週內回覆。人力不足或法規擴充會延長時程。
+
+\textbf{關鍵路徑}：來源盤點與法務審核 → 題庫標註 → 檢索／引用修正 → 安全測試 → 試辦 → 上線決策。外部模型條款、部署環境核准及資料授權若延遲，應調整排程而非略過審查。
+}
+
+\DocPage{46}{角色分工與決策權責}{責任清楚才能安全發布}{
+\begin{tabularx}{\linewidth}{p{31mm}p{36mm}X}
+\toprule
+\textbf{角色}&\textbf{主要責任}&\textbf{核准／交付}\\\midrule
+產品負責人&範圍、優先級、使用者旅程、上線判斷&需求與驗收簽核、試辦結論。\\
+工程負責人&架構、實作、部署、監控、缺陷修復&程式品質、可靠性、安全技術控制。\\
+資料負責人&來源清冊、擷取、清理、索引及版本管理&資料品質報告、索引發布包。\\
+法務／專業審查&法條效力、引用、措辭、轉介與免責審核&高風險題庫核准、內容發布簽核。\\
+資安／隱私責任人&威脅模型、外部處理、保存刪除、存取控制&資安閘門與事件處置建議。\\
+測試／品質負責人&建立題庫、回歸、可用性及版本差異測試&測試報告與缺陷分級。\\
+營運支援&告警、回報受理、使用者指引、事件紀錄&服務狀態與處置 SLA。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{原則}：內容發布者與核准者分離；模型變更由工程提出、產品與專業人員共同審核；重大資料外洩或錯誤法律指引事件由指定負責人立即停用相關功能。
+}
+
+\DocPage{47}{測試策略與測試資料}{單元、整合、品質與安全測試並行}{
+\textbf{測試層級}
+\begin{itemize}
+\item 單元：切塊、中繼資料、關鍵字觸發、倍率格式、語言字典、引用 ID 驗證。
+\item 整合：登入與 MongoDB 隔離、索引載入、檢索到生成、對話保存、外部模型逾時。
+\item 回歸：研究 20 題基線、四類消融實驗、錯誤題庫與新增跨語題庫。
+\item 安全：越權讀取、跨使用者歷史、提示注入、敏感資料日誌、金鑰掃描及依賴檢查。
+\item 使用者測試：本國與外籍使用者完成常見任務，觀察理解度、信任校準和轉介易用性。
+\end{itemize}
+
+\textbf{題庫管理}：每題保存原始問句、語言、意圖、必要法源、不可接受答案、風險級別、審核者及資料版本。真實使用者案例需去識別化並取得合法處理依據；不得直接把使用者對話當訓練資料。
+
+\textbf{標註一致性}：高風險題至少由兩位審查者獨立標註；分歧由第三位核決。題庫每次改動需版本化，避免以修題方式掩蓋系統退化。
+}
+
+\DocPage{48}{品質評估指標}{檢索、答案、語言、安全及營運分開量測}{
+\begin{tabularx}{\linewidth}{p{31mm}p{45mm}X}
+\toprule
+\textbf{指標群}&\textbf{建議指標}&\textbf{判讀方式}\\\midrule
+檢索&Recall@k、MRR、正確法條命中率&按語言、主題、來源類型及長短句分層。\\
+引用&有效來源率、引用支撐率、過期引用率&檢查 URL、版本、片段與主張是否一致。\\
+生成&事實正確率、完整度、幻覺率、拒答適切率&由專家按固定 rubric 評分；報告分歧。\\
+語言&語言一致性、法律術語等值、數字保持率&七語分開報告，不以中文平均掩蓋弱勢語言。\\
+安全&危險建議率、個資洩漏率、越權測試通過率&重大失敗採零容忍上線門檻。\\
+營運&p50／p95 延遲、可用性、錯誤率、成本／題&標記冷啟動、外部服務與併發條件。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{報告格式}：除平均值外，提供樣本數、信賴區間或分布、失敗題目、語言與主題切片、資料版本、模型版本及人工判讀依據。小樣本結果明確標示探索性，不宣稱統計代表性。
+}
+
+\DocPage{49}{既有實驗數據與解讀}{保留成果，同時清楚標註樣本限制}{
+\begin{tabularx}{\linewidth}{p{48mm}r r r}
+\toprule
+\textbf{原研究指標}&\textbf{開啟前}&\textbf{開啟後}&\textbf{差異}\\\midrule
+加班費關鍵字（第 24／32／36 條，n=8）&62.5\%&95.8\%&+33.3 個百分點\\
+職災／工傷關鍵字（第 59 條，n=8）&87.5\%&100\%&+12.5 個百分點\\
+特休關鍵字（第 38／39 條，n=8）&81.3\%&93.8\%&+12.5 個百分點\\
+非中文提問翻譯前處理（n=8）&75.0\%&100\%&+25.0 個百分點\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{整體測試}：研究以 20 題測得法條命中率、法源附上率、回答語言正確率皆為 100\%；加班費倍率題 10 題皆正確。平均完整查詢約 19.19 秒，其中報告之平均檢索管線 17.92 秒、生成約 1.27 秒。
+
+\textbf{正確解讀}：題庫由開發者設計、每類樣本有限，人工核對者與使用者體驗研究尚不足。消融結果說明機制可能有效，但不能代表七語、各法規或真實個案均達同樣水準。17.92 秒是包含查詢翻譯等完整檢索前置的報告數值，向量矩陣比對本身不足 1 毫秒。
+
+\textbf{新版本要求}：以可重現環境再跑一次，明確區分冷啟動與熱查詢、單語與跨語、NumPy 與 Chroma、不同模型版本。
+}
+
+\DocPage{50}{驗收標準與退出條件}{未達安全門檻不得以功能完整取代}{
+\begin{tabularx}{\linewidth}{p{31mm}p{75mm}}
+\toprule
+\textbf{類別}&\textbf{建議通過條件}\\\midrule
+法源準確&專家審核題庫 Recall@5 至少 95\%；高風險核心題須全部命中正確法源。\\
+引用支撐&至少 95\% 實質主張有有效且支撐的來源；不允許虛構條次、案號或 URL。\\
+跨語品質&每種語言均達核定門檻；倍率、日期、否定及例外條件全數通過關鍵題。\\
+安全隱私&無跨帳號資料讀取、金鑰外洩、未授權索引發布及高風險個資暴露缺陷。\\
+可用性&代表性使用者可完成提問、閱讀來源、查看歷史與尋求轉介；重大可及性問題完成修正。\\
+營運準備&監控、備份、回滾、事件聯絡、保存刪除政策及模型供應商條款已核定。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{立即阻擋上線}：任何無法重現的法源引用、提示注入導致違反權限、跨使用者資料洩漏、重大敏感數字錯誤、未授權對外傳輸或沒有可執行回滾方案。
+
+\textbf{退出判斷}：若候選模型未達品質或資料處理條件，可保留封閉測試狀態、縮小功能範圍或改採人工檢索工具；不得以降低引用標準換取短期上線。
+}
+
+\DocPage{51}{試辦與正式上線}{由封閉測試逐步擴大暴露範圍}{
+\textbf{試辦階段}
+\begin{enumerate}
+\item 內部測試：只用合成情境與已審核題庫；檢查資料、權限及日誌。
+\item 專家測試：法律／勞動專家逐題核對引用、摘要、翻譯和拒答。
+\item 邀請制使用測試：小規模招募代表族群，告知非正式法律意見及資料處理方式。
+\item 有限公開：設定流量與模型預算上限，提供快速停用開關及人工回報。
+\end{enumerate}
+
+\textbf{上線清單}：核定來源版本；完成全部語言文案；確認 API 配額及成本警示；備份與回滾演練；客服／事件聯絡表；版本發佈公告；重大缺陷和未解風險告知。
+
+\textbf{擴大條件}：連續四週無重大安全事件、品質指標穩定、回報能於時限內處理，且容量與成本符合核定預算。每次擴大族群或法規範圍都需重新評估。
+}
+
+\DocPage{52}{事件處理與服務支援}{錯誤答案可回報、可停用、可追查}{
+\textbf{事件分類}
+\begin{itemize}
+\item S1 重大：個資外洩、跨帳號存取、嚴重錯誤權益指引、錯誤計算造成重大風險。立即停用受影響主題或服務並通知負責人。
+\item S2 高：來源過期、核心法條錯引、跨語翻譯改變法律要件。暫停相關回答路徑，優先修正與重跑題庫。
+\item S3 一般：介面、低風險來源連結或非阻斷性功能問題。排入修復並提供替代操作。
+\end{itemize}
+
+\textbf{處置流程}：接收回報 → 建立事件 ID → 初步分級 → 保全必要但最少的診斷資料 → 停止擴散 → 重現 → 修復／回滾 → 通知受影響者（依法及政策）→ 根因分析 → 更新題庫和監控。
+
+\textbf{支援承諾}：試辦前定義受理管道、工作時段、初步回應目標、事件責任人與法務諮詢窗口。AI 不得假裝自己已把案件正式送交主管機關。
+}
+
+\DocPage{53}{教育訓練與採用策略}{教使用者查證，不只教如何提問}{
+\textbf{使用者教材}：如何描述問題、如何讀取引用、如何分辨法規／函釋／裁判、如何查看資料日期、何時尋求真人協助，以及不輸入個資的安全習慣。
+
+\textbf{HR／協助者訓練}：示範相同問題在勞方與資方入口下的表達差異；強調角色不改變法規義務；演練來源過期、模型無答案和高風險轉介情境。
+
+\textbf{營運訓練}：資料更新流程、版本核准、金鑰輪替、告警辨識、索引回滾、事件通報、刪除請求與使用者回覆。
+
+\textbf{採用度量}：任務完成率、答案來源展開率、轉介點擊率、重複提問率、每語言滿意度及錯誤回報類型。使用量高不等於信任正確；需同時觀察錯誤與過度依賴風險。
+
+\textbf{溝通原則}：不宣稱「AI 法律顧問能解決所有勞資爭議」。清楚說明資料範圍、更新狀態與人工服務路徑。
+}
+
+\DocPage{54}{預算假設與成本控制}{以可量測使用量建立實際預算}{
+\textbf{成本項目}
+\begin{itemize}
+\item 人力：工程、產品、法務／專業審核、母語校對、測試與營運。
+\item 模型：輸入／輸出 token、翻譯、重試、尖峰用量及預留配額。
+\item 基礎設施：Web 託管、資料庫、向量索引儲存、備份、網路及監控。
+\item 資料：合法來源取得、爬蟲維護、人工標註、版本審查與資料清理。
+\item 安全與治理：滲透／組態檢查、隱私審閱、事件演練及合規諮詢。
+\end{itemize}
+
+\textbf{估算方式}：先以 1,000 次問答試算：每題平均輸入／輸出 token × 供應商單價，加上模型重試與翻譯；再以峰值同時用戶、索引大小和備份保留估算基礎設施成本。價格、免費層與匯率皆須在採購時重新核對。
+
+\textbf{成本控制}：提示詞精簡、避免不必要的多輪模型呼叫、設定單帳號配額、每日預算告警、快取可安全重用內容；不得為節省成本而取消必要引用或安全檢查。
+
+\textbf{預算核准}：本企畫未取得供應商報價與流量預測，因此不填入虛構金額；P0 階段須提交低／中／高三種月用量情境及總持有成本。
+}
+
+\DocPage{55}{效益衡量與 KPI}{把系統使用轉成可驗證的公共價值}{
+\begin{tabularx}{\linewidth}{p{36mm}p{44mm}X}
+\toprule
+\textbf{效益面向}&\textbf{衡量方式}&\textbf{資料來源}\\\midrule
+資訊可及性&首次回覆時間、七語任務完成率、服務時段覆蓋&匿名化產品事件及使用者測試。\\
+查證能力&來源展開率、官方連結成功率、使用者理解度&來源卡點擊與定期可用性調查。\\
+檢索品質&Recall@k、法條命中率、無證據拒答率&固定版本評估題庫與專家標註。\\
+營運效率&重複查詢減少、第一線查找耗時變化&同意參與的前後比較，不以系統猜測。\\
+安全與公平&跨語品質差距、重大事件數、錯誤轉介處理時間&分群測試、事件台帳與審查紀錄。\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{評估方法}：先建立試辦前基線；對不同使用者語言、角色、議題分群分析；如資料不足則報告「尚無法判定」，不以總使用量或單一滿意度分數宣稱權益改善。
+
+\textbf{季度檢討}：產品、資料、法務與營運共同檢視 KPI、錯誤案例、成本及公平性；決定擴大、維持、縮小或停止範圍。
+}
+
+\DocPage{56}{風險登錄與應變}{持續追蹤高影響、可處置的風險}{
+\begin{tabularx}{\linewidth}{p{34mm}p{17mm}X p{25mm}}
+\toprule
+\textbf{風險}&\textbf{可能性／影響}&\textbf{主要控制}&\textbf{責任人}\\\midrule
+法規更新漏接&中／高&來源監測、版本日期、法務核准、過期拒答&資料＋法務\\
+模型幻覺或引用錯誤&中／高&引用校驗、專家題庫、低信心轉介&產品＋工程\\
+資料外洩／越權&低至中／極高&最小權限、遮罩、滲透測試、告警&資安＋工程\\
+外語表達失真&中／高&母語審核、敏感數字鎖定、分語言 KPI&語言審核\\
+來源網站改版&高／中&擷取健康檢查、快照、解析器測試&資料工程\\
+外部 API 限流／漲價&中／中&配額告警、供應商比較、降級策略&營運＋產品\\
+不當依賴自動答案&中／高&易見免責、轉介、教育與高風險識別&產品＋法務\\
+\bottomrule
+\end{tabularx}
+\vspace{4mm}
+\textbf{風險治理}：每項風險需有擁有人、指標、觸發門檻、應變方式及最近檢視日期。高影響風險未解除時，限制相關主題或不公開服務；不得以風險「已接受」取代可執行控制。
+}
+
+\DocPage{57}{產品路線圖}{由勞基法核心逐步拓展服務能力}{
+\begin{itemize}
+\item \textbf{0--6 個月｜可信核心}：校正模型與文件設定差異、法規版本治理、強化檢索／引用、專家測試、登入安全與試辦。
+\item \textbf{6--12 個月｜多語與營運}：擴大七語母語審核、直接多語檢索評估、混合式召回、服務監控、使用者回饋及資料刪除功能。
+\item \textbf{12--18 個月｜法規擴充}：依需求評估就業服務、職安衛等法規；每個新領域獨立審核資料權限、測試題庫及專業責任。
+\item \textbf{18 個月後｜通路與協作}：評估 LINE 或其他通路、人工轉介工作流、法扶／工會合作；需重新評估身分、同意與個資傳輸。
+\end{itemize}
+
+\textbf{路線圖閘門}：每階段必須先證明核心品質與治理可維護；若跨語或引用品質未達標，優先修復而非加新法規。任何新平台都需相同的來源透明與安全標準。
+
+\textbf{研究方向}：擴大真實但去識別化問題集、專家雙重標註、混合式搜尋、查詢改寫、多語向量、多模態文件解析和公平性評估。
+}
+
+\DocPage{58}{待決事項與前提條件}{未經核定前不假設已具備正式營運條件}{
+\textbf{需確認}
+\begin{enumerate}
+\item 最終生成模型及資料處理協議；研究文件和現行程式設定的差異。
+\item 正式語料範圍、來源授權、更新頻率、法務審核人力及來源失效責任。
+\item 使用者資料保存期間、刪除政策、外部模型傳輸告知及託管區域。
+\item 是否提供對外註冊、匿名模式、回饋及人工轉介；各方案的濫用與隱私風險。
+\item 七種語言可投入的母語審查資源與法律術語維護方式。
+\item 費用上限、尖峰流量、服務時段、事件回應與正式 SLA。
+\end{enumerate}
+
+\textbf{前提假設}：參考資料來源可合法使用；可取得必要模型 API；部署平台支援安全 secrets 與日誌控制；有專業人員審核法律內容；工程團隊可提供版本與回滾機制。
+
+\textbf{需修正假設時}：重新評估範圍、時程、預算與品質門檻。若無法核實來源權利或無法維持法規更新，應縮小資料範圍或改為靜態官方連結導覽。
+}
+
+\DocPage{59}{結論與建議決策}{以可追溯的初步諮詢服務穩健落地}{
+參考研究已提出清楚的服務價值：以勞動法規、機關說明及裁判資料支撐 RAG 回答，支援勞資雙方及七種語言，並以關鍵字補強、翻譯前處理和倍率精確表達處理實際檢索痛點。原型測試提供初步可行性證據，但樣本規模有限，且研究文件與目前程式的模型／向量設定已不同。
+
+本企畫將上述成果擴充為一套可執行方案：資料來源先治理、檢索證據可追溯、模型選型以同題庫比較、個資與帳號安全列入上線閘門、各語言均做獨立品質驗收，並透過封閉試辦逐步擴大。
+
+\textbf{建議核定}
+\begin{enumerate}
+\item 批准 P0 盤點與基準重測，確認模型、資料、授權及部署現況。
+\item 指定產品、資料、工程、法務／專業及資安責任人。
+\item 核定第一版不作個案裁決與法律代理的服務界線。
+\item 以驗收門檻和高風險阻擋條件決定試辦及正式上線，不以頁面功能完成視為品質完成。
+\end{enumerate}
+
+\Callout{\textbf{核心決策}：先讓每個答案「可查證、可拒答、可回滾」，再擴大範圍與使用量。}
+}
+
+\DocPage{60}{參考資料與附錄索引}{研究來源、程式基線與圖表清單}{
+\textbf{主要參考}
+\begin{enumerate}
+\item 使用者提供：《基於檢索增強生成之勞動法規專家知識庫建構》專題研究 PDF，22 頁；本文引用其系統功能、資料來源、測試設計、消融結果、限制與未來工作。
+\item 工作區程式基線：Labor-Law-RAG 專案（Fronted、backend、eval 的核心程式與測試）。
+\item Lewis, P. et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS.
+\item Reimers, N. \& Gurevych, I. (2019). Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks.\\EMNLP-IJCNLP.
+\item 法務部全國法規資料庫：《勞動基準法》及《勞動基準法施行細則》；上線前以官方現行版本核對。
+\item 勞動部、地方政府勞工主管機關公開資料；司法院法學資料檢索系統公開裁判資料；各來源使用須遵守其條款與引用要求。
+\end{enumerate}
+
+\textbf{七類圖表索引}：系統架構圖（26）、端到端流程圖（28）、用例圖（29）、活動圖（30）、類別圖（31）、ER 圖（32）、對話狀態圖（33）。
+
+\textbf{附錄／後續文件}：題庫與標註規則、資料來源清冊、威脅模型、部署 runbook、成本試算表、隱私告知及多語免責文案，應於 P0／P1 階段另行核定並版本化。
+
+\vfill
+\Callout{\textbf{文件狀態：}企畫建議稿。法律、資安、資料授權及模型供應商條件應由權責人員審核後，才能作為正式上線承諾。}
+}
+
+\end{document}

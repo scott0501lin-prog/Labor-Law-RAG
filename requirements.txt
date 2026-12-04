@@ -13,3 +13,4 @@ psutil
 jieba
 rank_bm25
 tzdata
+ddgs

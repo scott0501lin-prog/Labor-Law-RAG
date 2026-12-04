@@ -1,5 +1,6 @@
 import streamlit as st
 import os
+import re
 import uuid
 import time
 import logging
@@ -19,7 +20,20 @@ del _sys_init, _platform_init
 from zoneinfo import ZoneInfo
 from dotenv import load_dotenv
 
+DEMO_MODE = os.getenv("DEMO_MODE") == "1"  # 只看前台：不連 MongoDB／啟動時不載索引（start.bat 沒有 .env 時設定）
+
+
+def _engine_is_demo() -> bool:
+    """側邊欄「LLM／Demo」切換：Demo = 不呼叫 LLM，回答與案例改用 ddgs 網路搜尋整理。
+
+    預設：DEMO_MODE（沒有 .env）時為 Demo，否則為 LLM。
+    """
+    return st.session_state.get("engine", "demo" if DEMO_MODE else "llm") == "demo"
+
+
 from db import init_indexes, register_user, verify_user, save_chat, list_chats, load_chat
+from search_backend import detect_city
+from export_utils import build_markdown, build_html, safe_filename
 from i18n import LANGUAGES, DB_MSG_KEYS, t
 from intent_config import (
     ENABLE_INTENT_DETECTION,
@@ -126,6 +140,7 @@ defaults = {
     "messages": [],
     "current_chat_id": None,
     "btn_input": None,
+    "_busy_prompt": None,    # 處理中的問題（非 None 時鎖住所有輸入）
     "ui_lang": "繁體中文",
     # intent-detection state (reset when a complete RAG answer is given)
     "intent_ctx": None,    # pending clarification: query/rounds/questions/analysis
@@ -142,245 +157,325 @@ def inject_css():
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Inter:wght@400;500;600&display=swap');
 
-    /* ── 色票（墨綠 + 燕麥） ── */
+    /* ── 色票：ChatGPT 風格的中性色（品牌綠只留在少數強調處） ── */
     :root {
-        --green-900: #0f2318;
-        --green-800: #1a3a28;
-        --green-700: #24512f;  /* sidebar hover */
-        --green-600: #2d6a3f;
-        --green-500: #3d8a55;
-        --oat-100:   #faf8f4;  /* 最淺燕麥 */
-        --oat-200:   #f3ede0;  /* 主背景 */
-        --oat-300:   #e6dece;  /* 分隔 / border */
-        --oat-400:   #c9bfa8;  /* 次要 border */
-        --oat-600:   #7a6e58;  /* 次要文字 */
-        --oat-900:   #1e1a14;  /* 主文字 */
-        --accent:    #8b6c2a;  /* 金銅色 accent */
-        --accent-lt: #c9a84c;  /* 金色高亮 */
-        --white:     #ffffff;
+        --bg:        #ffffff;   /* 主背景 */
+        --bg-soft:   #f9f9f9;   /* 側邊欄 */
+        --bg-hover:  #ececec;   /* 側邊欄 hover */
+        --bubble:    #f4f4f4;   /* 淺灰（按鈕 hover 等） */
+        --bubble-user: #dbeafe; /* 使用者訊息泡泡（淺藍） */
+        --bubble-user-text: #0b2a55;
+        --border:    #e5e5e5;
+        --text:      #0d0d0d;
+        --text-2:    #5d5d5d;   /* 次要文字 */
+        --brand:     #1a3a28;   /* 品牌墨綠（僅 logo / 重點） */
+        --primary:   #0d0d0d;   /* 主要按鈕（黑） */
+        --chat-w:    768px;     /* 對話欄寬 */
+        /* 舊變數保留給仍引用的地方 */
+        --green-800: #1a3a28; --green-700: #24512f; --green-600: #2d6a3f;
+        --oat-100: #ffffff; --oat-300: #e5e5e5; --oat-600: #5d5d5d; --oat-900: #0d0d0d;
+        --accent-lt: #c9a84c; --white: #ffffff;
     }
 
     html, body, .stApp {
-        font-family: 'Noto Sans TC', 'Inter', -apple-system, sans-serif !important;
+        font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+        color: var(--text);
     }
-
-    /* 隱藏 Streamlit 預設元素 */
     #MainMenu, footer { visibility: hidden; }
     .stDeployButton { display: none !important; }
+    .stApp { background: var(--bg) !important; }
+    [data-testid="stHeader"] { background: transparent !important; }
 
-    /* ── 主背景（燕麥色） ── */
-    .stApp { background: var(--oat-200) !important; }
+    /* ── 主欄置中、限寬（像 ChatGPT 的對話欄） ── */
+    [data-testid="stMainBlockContainer"] {
+        max-width: var(--chat-w) !important;
+        padding-top: 2.2rem !important;
+        padding-bottom: 7rem !important;
+    }
+    [data-testid="stBottomBlockContainer"] {
+        max-width: var(--chat-w) !important;
+        padding-bottom: 1.4rem !important;
+    }
+    [data-testid="stBottom"] > div { background: var(--bg) !important; }
 
-    /* ── 側邊欄（墨綠漸層） ── */
+    /* ── 側邊欄：淺灰、扁平按鈕、左對齊 ── */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, var(--green-900) 0%, var(--green-800) 100%) !important;
-        border-right: 1px solid rgba(255,255,255,0.06) !important;
+        background: var(--bg-soft) !important;
+        border-right: 1px solid var(--border) !important;
     }
-    [data-testid="stSidebar"] p,
-    [data-testid="stSidebar"] span,
-    [data-testid="stSidebar"] label,
-    [data-testid="stSidebar"] div,
-    [data-testid="stSidebar"] h1,
-    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] p, [data-testid="stSidebar"] span, [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] div, [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2,
     [data-testid="stSidebar"] h3 {
-        color: #d4e8da !important;
+        color: var(--text) !important;
     }
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: var(--text-2) !important; }
     section[data-testid="stSidebar"] button,
-    section[data-testid="stSidebar"] .stButton > button,
-    section[data-testid="stSidebar"] div[data-testid="stButton"] > button {
-        background-color: rgba(255,255,255,0.07) !important;
-        background: rgba(255,255,255,0.07) !important;
-        color: #d4e8da !important;
-        border: 1px solid rgba(255,255,255,0.12) !important;
-        border-radius: 8px !important;
-        font-size: 0.875rem;
-        text-align: left;
-        transition: all 0.18s ease;
-    }
-    section[data-testid="stSidebar"] button:hover,
-    section[data-testid="stSidebar"] .stButton > button:hover {
-        background-color: rgba(201,168,76,0.2) !important;
-        background: rgba(201,168,76,0.2) !important;
-        border-color: rgba(201,168,76,0.5) !important;
-        color: #f0d98a !important;
-    }
-    section[data-testid="stSidebar"] button:focus,
-    section[data-testid="stSidebar"] button:active,
-    section[data-testid="stSidebar"] .stButton > button:focus,
-    section[data-testid="stSidebar"] .stButton > button:active {
-        background-color: rgba(255,255,255,0.07) !important;
-        background: rgba(255,255,255,0.07) !important;
-        color: #d4e8da !important;
+    section[data-testid="stSidebar"] .stButton > button {
+        background: transparent !important;
+        color: var(--text) !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-size: 0.9rem !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        padding: 0.45rem 0.7rem !important;
+        min-height: 2.3rem !important;
         box-shadow: none !important;
+        transition: background 0.15s ease;
     }
-    [data-testid="stSidebar"] hr {
-        border-color: rgba(255,255,255,0.08) !important;
+    section[data-testid="stSidebar"] button p { text-align: left !important; }
+    section[data-testid="stSidebar"] button > div,
+    section[data-testid="stSidebar"] button [data-testid="stMarkdownContainer"] {
+        justify-content: flex-start !important; width: 100%; text-align: left !important;
     }
-
-    /* selectbox in sidebar */
+    section[data-testid="stSidebar"] button:hover:not(:disabled) { background: var(--bg-hover) !important; }
+    section[data-testid="stSidebar"] button:focus, section[data-testid="stSidebar"] button:active {
+        background: var(--bg-hover) !important; box-shadow: none !important;
+    }
+    section[data-testid="stSidebar"] button:disabled { opacity: 0.45; }
+    /* 側邊欄第一顆按鈕（新對話）做成有框的醒目按鈕 */
+    section[data-testid="stSidebar"] .st-key-new_chat_btn button {
+        border: 1px solid var(--border) !important;
+        background: var(--bg) !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stSidebar"] hr { border-color: var(--border) !important; margin: 0.6rem 0 !important; }
     [data-testid="stSidebar"] [data-baseweb="select"] > div {
-        background: rgba(255,255,255,0.09) !important;
-        border-color: rgba(255,255,255,0.18) !important;
-        border-radius: 8px !important;
-        color: #d4e8da !important;
+        background: var(--bg) !important;
+        border-color: var(--border) !important;
+        border-radius: 10px !important;
     }
-    [data-testid="stSidebar"] [data-baseweb="select"] svg { fill: #d4e8da !important; }
 
     /* ── 標題 ── */
-    h1 { color: var(--green-800) !important; font-weight: 700 !important; letter-spacing: -0.3px; }
-    h2, h3 { color: var(--green-700) !important; font-weight: 600 !important; }
+    h1, h2, h3, h4 { color: var(--text) !important; font-weight: 600 !important; letter-spacing: -0.2px; }
 
-    /* ── Tabs ── */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 4px;
-        border-bottom: 2px solid var(--oat-300);
-        background: transparent;
-    }
-    .stTabs [data-baseweb="tab"] {
-        border-radius: 8px 8px 0 0;
-        padding: 0.55rem 1.4rem;
-        font-weight: 500;
-        color: var(--oat-600);
-        background: transparent;
-    }
-    .stTabs [aria-selected="true"] {
-        color: var(--green-800) !important;
-        background: var(--oat-100) !important;
-        border-top: 3px solid var(--accent-lt) !important;
-        font-weight: 600;
-    }
+    /* ── Tabs（登入頁） ── */
+    .stTabs [data-baseweb="tab-list"] { gap: 4px; border-bottom: 1px solid var(--border); background: transparent; }
+    .stTabs [data-baseweb="tab"] { border-radius: 8px 8px 0 0; padding: 0.55rem 1.2rem; color: var(--text-2); }
+    .stTabs [aria-selected="true"] { color: var(--text) !important; font-weight: 600; }
 
-    /* ── 輸入框 ── */
+    /* ── 文字輸入框 ── */
     .stTextInput > div > div > input {
-        border-radius: 8px !important;
-        border: 1.5px solid var(--oat-300) !important;
-        padding: 0.55rem 1rem !important;
-        font-size: 0.95rem;
-        background: var(--oat-100) !important;
-        color: var(--oat-900) !important;
-        transition: border-color 0.18s;
-    }
-    .stTextInput > div > div > input:focus {
-        border-color: var(--green-600) !important;
-        box-shadow: 0 0 0 3px rgba(45,106,63,0.10) !important;
-        background: var(--white) !important;
-    }
-
-    /* ── 一般按鈕（主內容區） ── */
-    .main .stButton > button {
-        border-radius: 8px !important;
-        font-weight: 500 !important;
-        border: 1.5px solid var(--oat-300) !important;
-        color: var(--green-800) !important;
-        background: var(--oat-100) !important;
-        transition: all 0.18s ease !important;
-    }
-    .main .stButton > button:hover {
-        background: var(--green-800) !important;
-        color: var(--oat-100) !important;
-        border-color: var(--green-800) !important;
-        box-shadow: 0 4px 14px rgba(15,35,24,0.20) !important;
-        transform: translateY(-1px);
-    }
-
-    /* ── 表單送出按鈕 ── */
-    [data-testid="stFormSubmitButton"] > button {
-        background: linear-gradient(135deg, var(--green-900), var(--green-700)) !important;
-        color: #d4e8da !important;
-        border: none !important;
-        border-radius: 8px !important;
-        font-weight: 600 !important;
-        font-size: 1rem !important;
-        padding: 0.65rem !important;
-        letter-spacing: 0.2px;
-        transition: all 0.18s ease !important;
-    }
-    [data-testid="stFormSubmitButton"] > button:hover {
-        background: linear-gradient(135deg, var(--green-800), var(--green-600)) !important;
-        box-shadow: 0 6px 20px rgba(15,35,24,0.35) !important;
-        transform: translateY(-1px);
-    }
-
-    /* ── Alert 卡片 ── */
-    .stAlert { border-radius: 12px !important; }
-
-    /* ── 聊天訊息 ── */
-    [data-testid="stChatMessage"] {
         border-radius: 12px !important;
-        background: var(--oat-100) !important;
-        border: 1px solid var(--oat-300) !important;
+        border: 1px solid var(--border) !important;
+        padding: 0.6rem 1rem !important;
+        background: var(--bg) !important;
+        color: var(--text) !important;
     }
+    .stTextInput > div > div > input:focus { border-color: #b4b4b4 !important; box-shadow: none !important; }
 
-    /* ── 分隔線 ── */
-    hr { border-color: var(--oat-300) !important; margin: 0.8rem 0 !important; }
+    /* ── 主區按鈕：圓角、細框；hover 淺灰 ── */
+    [data-testid="stMain"] .stButton > button,
+    [data-testid="stMain"] [data-testid="stLinkButton"] > a {
+        border-radius: 999px !important;
+        border: 1px solid var(--border) !important;
+        background: var(--bg) !important;
+        color: var(--text) !important;
+        font-weight: 500 !important;
+        box-shadow: none !important;
+        transition: background 0.15s ease !important;
+    }
+    [data-testid="stMain"] .stButton > button:hover,
+    [data-testid="stMain"] [data-testid="stLinkButton"] > a:hover { background: var(--bubble) !important; }
 
-    /* ── 登入頁置中 ── */
-    .login-wrapper {
-        max-width: 440px;
-        margin: 0 auto;
-        padding: 2.5rem 2rem;
-        background: var(--oat-100);
-        border-radius: 16px;
-        border: 1px solid var(--oat-300);
-        box-shadow: 0 4px 24px rgba(15,35,24,0.10);
+    /* ── 表單送出按鈕（主要動作：黑底白字） ── */
+    [data-testid="stFormSubmitButton"] > button {
+        background: var(--primary) !important;
+        color: #fff !important;
+        border: none !important;
+        border-radius: 999px !important;
+        font-weight: 600 !important;
     }
+    [data-testid="stFormSubmitButton"] > button:hover { background: #2f2f2f !important; }
+    [data-testid="stFormSubmitButton"] > button[kind="secondary"] {
+        background: var(--bg) !important; color: var(--text) !important; border: 1px solid var(--border) !important;
+    }
+    [data-testid="stForm"] { border: 1px solid var(--border) !important; border-radius: 16px !important; }
 
-    /* ── Landing 身份卡片 ── */
-    .role-card {
-        background: var(--oat-100);
-        border-radius: 14px;
-        padding: 1.8rem;
-        box-shadow: 0 2px 12px rgba(15,35,24,0.07);
-        border: 2px solid transparent;
-        transition: border-color 0.18s, box-shadow 0.18s;
-        height: 100%;
-    }
-    .role-card:hover {
-        border-color: var(--accent-lt);
-        box-shadow: 0 6px 24px rgba(15,35,24,0.13);
-    }
-    .role-card h3 { margin-top: 0; font-size: 1.15rem; color: var(--green-800) !important; }
-    .role-card p { color: var(--oat-600); font-size: 0.92rem; line-height: 1.6; margin-bottom: 1.2rem; }
+    .stAlert { border-radius: 12px !important; }
+    hr { border-color: var(--border) !important; margin: 0.8rem 0 !important; }
 
-    /* ── 使用者 / AI 訊息泡泡區別 ── */
-    [data-testid="stChatMessage"][data-testid*="user"] {
-        background: #eef7f0 !important;
-        border-left: 3px solid var(--green-600) !important;
+    /* ── 聊天訊息：左右對話泡泡（AI 在左、使用者在右） ── */
+    [data-testid="stChatMessage"] {
+        background: transparent !important;
+        border: none !important;
+        padding: 0.35rem 0 !important;
+        gap: 0.6rem;
+        align-items: flex-start;
     }
-    [data-testid="stChatMessage"][data-testid*="assistant"] {
-        background: var(--oat-100) !important;
-        border-left: 3px solid var(--accent-lt) !important;
+    /* AI：左側白色泡泡，左上角較尖 */
+    [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) [data-testid="stChatMessageContent"] {
+        flex: 0 1 auto !important;
+        max-width: 88%;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 6px 20px 20px 20px;
+        padding: 0.8rem 1.15rem !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
+    /* 使用者：右側藍色泡泡，右上角較尖 */
+    [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+        flex-direction: row-reverse;
+        justify-content: flex-start;   /* row-reverse 下 flex-start 就是靠右 */
+    }
+    [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] {
+        flex: 0 1 auto !important;
+        max-width: 75%;
+        background: var(--bubble-user);
+        border-radius: 20px 6px 20px 20px;
+        padding: 0.6rem 1.1rem !important;
+        margin: 0 !important;
+    }
+    [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] p {
+        margin: 0 !important; color: var(--bubble-user-text) !important;
+    }
+    /* Streamlit 的 Markdown 區塊預設帶 -1rem 下邊距，在泡泡內會讓高度算矮、文字被切掉 */
+    [data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] { margin-bottom: 0 !important; }
+    [data-testid="stChatMessageContent"] [data-testid="stMarkdownContainer"] > :last-child { margin-bottom: 0 !important; }
+    [data-testid="stChatMessageAvatarUser"] {
+        background: var(--bubble-user) !important;
+        border-radius: 50% !important;
+        color: var(--bubble-user-text) !important;
+    }
+    [data-testid="stChatMessageAvatarAssistant"] {
+        background: var(--bg) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 50% !important;
+        color: var(--brand) !important;
+    }
+    [data-testid="stChatMessageContent"] { font-size: 1rem; line-height: 1.75; }
+    /* 泡泡內的區塊（轉介、警告、狀態）不要再超出泡泡 */
+    [data-testid="stChatMessageContent"] .stAlert,
+    [data-testid="stChatMessageContent"] [data-testid="stExpander"] { margin-bottom: 0.4rem; }
 
-    /* ── 聊天輸入框 ── */
+    /* ── 聊天輸入框：膠囊形、陰影 ── */
+    [data-testid="stChatInput"] {
+        border-radius: 28px !important;
+        border: 1px solid var(--border) !important;
+        background: var(--bg) !important;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.06) !important;
+    }
+    [data-testid="stChatInput"] > div { border: none !important; background: transparent !important; }
     [data-testid="stChatInput"] textarea {
-        background: var(--oat-100) !important;
-        border: 1.5px solid var(--oat-300) !important;
-        border-radius: 10px !important;
-        color: var(--oat-900) !important;
+        background: transparent !important;
+        border: none !important;
+        color: var(--text) !important;
+        font-size: 1rem !important;
     }
-    [data-testid="stChatInput"] textarea:focus {
-        border-color: var(--green-600) !important;
-        box-shadow: 0 0 0 3px rgba(45,106,63,0.10) !important;
+    [data-testid="stChatInputSubmitButton"] {
+        background: var(--primary) !important;
+        border-radius: 50% !important;
+        color: #fff !important;
     }
+    [data-testid="stChatInputSubmitButton"]:disabled { background: #d7d7d7 !important; }
 
-    /* ── expander（案例卡片）── */
-    [data-testid="stExpander"] {
-        background: var(--oat-100) !important;
-        border: 1px solid var(--oat-300) !important;
-        border-radius: 10px !important;
+    /* ── 匯出工具列 ── */
+    .export-title { font-size: 0.95rem; font-weight: 600; color: var(--text);
+                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 0.45rem; }
+    [data-testid="stMain"] [data-testid="stDownloadButton"] > button {
+        border-radius: 8px !important; border: 1px solid var(--border) !important; background: var(--bg) !important;
+        color: var(--text-2) !important; font-size: 0.8rem !important; font-weight: 500 !important;
+        padding: 0 0.65rem !important; min-height: 1.9rem !important; height: 1.9rem !important; box-shadow: none !important;
     }
-    [data-testid="stExpander"] summary {
-        color: var(--green-800) !important;
-        font-weight: 500;
+    [data-testid="stMain"] [data-testid="stDownloadButton"] > button:hover { background: var(--bg-soft) !important; color: var(--text) !important; }
+    [data-testid="stMain"] [data-testid="stDownloadButton"] > button p { font-size: 0.8rem !important; }
+
+    /* ── 空白對話的歡迎畫面 ── */
+    .empty-hero { text-align: center; margin: 14vh 0 1.6rem; }
+    .empty-hero .logo { font-size: 2.2rem; }
+    .empty-hero h1 { font-size: 1.75rem !important; margin: 0.4rem 0 0.3rem !important; }
+    .empty-hero p { color: var(--text-2); font-size: 0.95rem; margin: 0; }
+
+    /* ── 頁首（模型名稱式的小標題） ── */
+    .chat-header { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; min-width: 0; }
+    .chat-header .name { font-size: 1.05rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+    .chat-header .sub { font-size: 0.78rem; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* 頁首列：底線分隔、與對話保持距離 */
+    .st-key-chat_topbar {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 0.55rem; margin-bottom: 1.1rem; gap: 0.4rem !important;
     }
+    .st-key-chat_topbar [data-testid="stMarkdownContainer"] p { margin: 0; }
+
+    /* ── 登入頁、身份卡片 ── */
+    .login-wrapper {
+        max-width: 440px; margin: 0 auto; padding: 2.5rem 2rem;
+        background: var(--bg); border-radius: 16px; border: 1px solid var(--border);
+    }
+    .role-card {
+        background: var(--bg); border-radius: 16px; padding: 1.8rem;
+        border: 1px solid var(--border); transition: background 0.15s; height: 100%;
+    }
+    .role-card:hover { background: var(--bg-soft); }
+    .role-card h3 { margin-top: 0; font-size: 1.15rem; }
+    .role-card p { color: var(--text-2); font-size: 0.92rem; line-height: 1.6; margin-bottom: 1.2rem; }
+
+    /* ── expander（案例卡片／狀態） ── */
+    [data-testid="stExpander"] { background: var(--bg) !important; border: 1px solid var(--border) !important; border-radius: 12px !important; }
+    [data-testid="stExpander"] summary { color: var(--text) !important; font-weight: 500; }
+    [data-testid="stVerticalBlockBorderWrapper"] { border-radius: 14px !important; }
     </style>
     """, unsafe_allow_html=True)
 
 
+# 對話欄寬度選項 → CSS 寬度
+_CHAT_WIDTHS = {"narrow": "640px", "normal": "768px", "wide": "1000px", "full": "100%"}
+
+
 def render_language_switcher():
     with st.sidebar:
-        st.selectbox("🌐 Language / 語言", list(LANGUAGES.keys()), key="ui_lang")
+        _busy = st.session_state.get("_busy_prompt") is not None
+        st.selectbox("🌐 Language / 語言", list(LANGUAGES.keys()), key="ui_lang", disabled=_busy)
+        st.caption(t(st.session_state.ui_lang, "hint_browser_translate"))
+        # 開發工具：只在 Demo 模式或 DEV_TOOLS=1 時顯示，正式網站不出現
+        if DEMO_MODE or os.getenv("DEV_TOOLS") == "1":
+            if st.button("🔄 重啟介面", use_container_width=True, key="reload_ui_btn", disabled=_busy,
+                         help="重新載入程式碼（含 i18n、intent_config 等模組），保留登入狀態，不重載模型與索引"):
+                _reload_ui()
+        # LLM／Demo 切換（放在重啟介面正下方）
+        if "engine" not in st.session_state:
+            st.session_state.engine = "demo" if DEMO_MODE else "llm"
+        lang = st.session_state.ui_lang
+        st.radio(
+            t(lang, "engine_label"), ["llm", "demo"], key="engine", horizontal=True, disabled=_busy,
+            format_func=lambda v: t(lang, f"engine_{v}"), help=t(lang, "engine_help"),
+        )
+        if st.session_state.engine == "llm" and not (ANTHROPIC_API_KEY or os.getenv("ANTHROPIC_API_KEY")):
+            st.caption(t(lang, "engine_no_key"))
+        # 對話欄寬度（CSS 變數 --chat-w，由 inject_css 使用）
+        st.session_state.setdefault("chat_width", "normal")
+        st.select_slider(
+            t(lang, "width_label"), options=list(_CHAT_WIDTHS), key="chat_width",
+            format_func=lambda v: t(lang, f"width_{v}"),
+        )
+        # 側邊欄在 DOM 中排在主 CSS 之前，需 !important 才能蓋過 inject_css 的預設值
+        st.markdown(f"<style>:root{{--chat-w:{_CHAT_WIDTHS[st.session_state.chat_width]} !important;}}</style>",
+                    unsafe_allow_html=True)
+
+
+def _reload_ui():
+    """重新載入 Fronted/ 底下的自訂模組並重跑頁面，讓修改後的程式碼立即生效。
+
+    - app.py 本身每次 rerun 都會重新讀取，無需處理。
+    - import 進來的本地模組（i18n、intent_config、referral_text…）會被快取在
+      sys.modules，必須移除才會讀到新版。
+    - 只清 st.cache_data；st.cache_resource（嵌入模型、向量索引）保留，避免重載太久。
+    """
+    import sys as _sys
+    front_dir = os.path.dirname(os.path.abspath(__file__))
+    for name, mod in list(_sys.modules.items()):
+        f = getattr(mod, "__file__", None) or ""
+        if f and os.path.dirname(os.path.abspath(f)) == front_dir and name != "__main__":
+            del _sys.modules[name]
+    st.cache_data.clear()
+    # .streamlit/config.toml 關閉了 fileWatcher，Streamlit 會一直沿用已編譯的 app.py；
+    # 清掉 script cache 才會重新讀取修改後的 app.py。
+    try:
+        from streamlit.runtime import Runtime
+        Runtime.instance()._script_cache.clear()
+    except Exception as e:  # 內部 API，版本變動時退回只重跑
+        print(f"[RELOAD] 無法清除 script cache：{e}")
+    st.rerun()
 
 
 # ==========================================
@@ -617,7 +712,7 @@ from force_rules import (
     _force_include_articles,
     _force_include_cases,
 )
-from referral_text import REFERRAL_BLOCK
+from referral_text import REFERRAL_CONTACTS
 from prompt_helpers import (
     OUT_OF_SCOPE_TEXT,
     build_system_prompt,
@@ -882,6 +977,91 @@ def _is_skip(text: str) -> bool:
     return len(text) <= SKIP_MAX_LEN and any(kw in text for kw in SKIP_FOLLOWUP_TRIGGERS)
 
 
+# ── Demo 回答引擎（組員 commit 55e5f06；2026-12-04 整合）────────────────────
+# 不呼叫 LLM：回答由 ddgs 網路搜尋（政府網站）＋本機法條比對整理成固定版面。
+# 用於沒有 API key 時看前台；回答不是由本系統資料庫檢索生成，畫面上會註明。
+_DEMO_OUT_KW = ("性別平等", "性平", "性騷擾", "勞保", "勞工保險", "sexual harassment", "gender equality")
+
+
+def _demo_cases(prompt: str, k: int = 3) -> list:
+    """Demo 相似案例：先用 ddgs 搜勞動部／司法院網頁；失敗再從本機案例以字元重疊挑 k 筆。格式同後端 (text, meta, score)。"""
+    try:
+        from search_backend import web_search_smart
+        web, _ = web_search_smart(prompt, "case", k)
+        if web:
+            return [(d["content"], {"ctype": "web", "title": d["title"], "source": d["source"],
+                                    "url": d["url"], "display_text": d["content"]}, None) for d in web]
+    except Exception as e:
+        print(f"[DEMO] 相似案例網路搜尋失敗，改用本機：{e!r}", flush=True)
+    import search_backend as _sb
+    grams = {prompt[i:i + 2] for i in range(len(prompt) - 1)}
+    scored = []
+    for d in _sb._docs()[1]:
+        txt = (d["title"] + d["content"])[:600]
+        hit = sum(1 for g in grams if g in txt)
+        if hit:
+            scored.append((hit, d))
+    scored.sort(key=lambda x: -x[0])
+    return [(d["content"][:400], {"ctype": d["ctype"], "title": d["title"], "source": d["source"],
+                                  "url": d["url"], "date": d["date"], "display_text": d["content"]}, None)
+            for _, d in scored[:k]]
+
+
+def _web_answer_text(prompt: str) -> str | None:
+    """Demo 回答：ddgs 網路搜尋（政府網站）＋本機法條比對整理成固定版面；失敗回傳 None。"""
+    lang = st.session_state.ui_lang
+    try:
+        from search_backend import web_search_smart
+        web, used_q = web_search_smart(prompt, "all", 5)   # 口語問句先改寫成法律關鍵字
+    except Exception as e:  # 沒裝 ddgs、沒網路、被限流
+        print(f"[DEMO] 網路搜尋失敗：{e!r}", flush=True)
+        return None
+    import search_backend as _sb
+    from citation_check import find_citations
+    law_index = {(d["source"], d["article"]): d for d in _sb._docs()[0]}
+    laws, seen = [], set()
+    # 法條依據：先取網頁摘要中提到、且資料庫有收錄的條文，不足再用本機比對補
+    for c in find_citations(" ".join(d.get("content", "") for d in web)):
+        key = (c.law, c.article_no.replace("第", "").replace("條", "").strip())
+        if key in law_index and key not in seen:
+            seen.add(key)
+            laws.append(law_index[key])
+        if len(laws) >= 4:
+            break
+    if len(laws) < 3:
+        laws += [d for d in _sb.search(used_q, "law", 3) if (d["source"], d["article"]) not in seen][: 3 - len(laws)]
+    lines = ["### 結論與做法", t(lang, "demo_web_intro"), "", f"_{t(lang, 'demo_search_terms')}：{used_q}_", ""]
+    if web:
+        for d in web:
+            snippet = (d.get("content") or "").replace("\n", " ")[:160]
+            lines.append(f"- [{d['title']}]({d['url']})（{d['source']}）：{snippet}")
+    else:
+        lines.append(t(lang, "search_no_results"))
+    lines += ["", "### 法條依據"]
+    if laws:
+        for d in laws:
+            first = (d.get("content") or "").split("。")[0][:80]
+            lines.append(f"- {d['title']}：{first}。")
+    else:
+        lines.append("- " + t(lang, "search_no_results"))
+    return "\n".join(lines)
+
+
+def _demo_answer(prompt: str) -> Iterator[str]:
+    """Demo 回答：超出範圍關鍵字 → 固定轉介；其餘用網路搜尋整理，失敗時顯示示意內容。模擬串流輸出。"""
+    if any(k in prompt for k in _DEMO_OUT_KW):
+        text = OUT_OF_SCOPE_TEXT
+    else:
+        text = _web_answer_text(prompt) or (
+            "### 結論與做法\n"
+            f"（Demo 模式示意回答）您詢問的是：「{prompt}」。\n\n"
+            "### 法條依據\n- （Demo 模式無法取得網路搜尋結果）\n\n"
+            + t(st.session_state.ui_lang, "demo_web_fallback"))
+    for i in range(0, len(text), 8):
+        yield text[i:i + 8]
+        time.sleep(0.01)
+
+
 def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
     """Route a user message: ask for missing facts first, or answer.
 
@@ -895,6 +1075,12 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
       - Skipping (「直接回答」) or running out of rounds gives a general answer
         that says which facts would change it.
     """
+    if _engine_is_demo():   # Demo 引擎：不呼叫 LLM，也不追問
+        st.session_state.intent_ctx = None
+        st.session_state["_pending_cases"] = _demo_cases(prompt)
+        st.session_state["_show_cases"] = False
+        return _demo_answer(prompt)
+
     msgs = st.session_state.messages
     history = msgs[:-1] if msgs and msgs[-1].get("role") == "user" else list(msgs)
     ctx = st.session_state.intent_ctx   # set while we're waiting for clarifying answers
@@ -1269,9 +1455,7 @@ def query_rag_system(
             except Exception as e:  # the check must never break an answer
                 print(f"[CITE] check failed: {e!r}", flush=True)
 
-        # OUT_OF_SCOPE_TEXT already lists referral channels
-        if not is_out:
-            yield REFERRAL_BLOCK
+        # 轉介與免責由前端 _render_answer() 依介面語言與問句城市顯示，不再附在串流內容後面。
 
     return _stream()
 
@@ -1501,59 +1685,188 @@ def show_search_page():
     st.caption(t(lang, "search_caption").format(law=f"{MIN_SIM['law']:.2f}", case=f"{MIN_SIM['cases']:.2f}"))
 
 
-def _render_case_results(c_results: list, lang: str) -> None:
-    """Render similar-case cards below the answer. Called only when user clicks the button."""
-    st.markdown("---")
-    st.markdown("**🔍 相似案例** *(案例僅供參考，每件情況不同)*")
-    if not c_results:
-        st.info("未找到相似案例。")
+def _stream_safely(resp, lang: str) -> tuple[str, bool]:
+    """顯示回答（字串或串流），回傳 (完整內容, 是否出錯)。
+
+    - 串流中途出錯：保留已顯示的部分，接著顯示多語錯誤訊息。
+    - 串流沒有任何內容：顯示「沒有產生回答」。
+    """
+    if isinstance(resp, str):
+        st.markdown(resp)
+        return resp, False
+
+    state = {"err": None, "n": 0}
+
+    def _guard():
+        try:
+            for piece in resp:
+                if piece:
+                    state["n"] += 1
+                    yield piece
+        except Exception as e:  # noqa: BLE001 — 任何錯誤都要讓使用者看到訊息而非白畫面
+            print(f"[STREAM] 中斷：{e!r}", flush=True)
+            state["err"] = e
+
+    out = st.write_stream(_guard())
+    text = out if isinstance(out, str) else "".join(map(str, out or []))
+    if state["err"] is not None:
+        msg = t(lang, "err_stream_interrupted").format(err=type(state["err"]).__name__)
+        st.error(msg)
+        return (text + "\n\n" if text else "") + "🚨 " + msg, True
+    if state["n"] == 0:
+        msg = t(lang, "err_empty_answer")
+        st.warning(msg)
+        return "⚠️ " + msg, True
+    return text, False
+
+
+def _referral_list(out_of_scope: bool, city: str | None) -> list[dict]:
+    """要顯示的轉介：out_only 只在超出範圍時出現；city_only 只在問句提到該城市時出現；提到的城市排最前面。"""
+    items = [c for c in REFERRAL_CONTACTS
+             if not (c.get("out_only") and not out_of_scope)
+             and not (c.get("city_only") and c["id"] != city)]
+    return sorted(items, key=lambda c: 0 if c["id"] == city else 1)
+
+
+def _render_referral(lang: str, out_of_scope: bool = False, city: str | None = None) -> None:
+    lines = [f"**{t(lang, 'ref_title')}**"]
+    for c in _referral_list(out_of_scope, city):
+        pin = "📍 " if c["id"] == city else ""
+        bits = [f"**{pin}{t(lang, 'ref_' + c['id'] + '_name')}**"]
+        if c["phone"]:
+            bits.append(f"📞 [{c['phone']}](tel:{c['phone'].replace('-', '')})")
+        if c["url"]:
+            bits.append(f"🌐 [{t(lang, 'ref_website')}]({c['url']})")
+        lines.append("- " + "　".join(bits))
+    st.info("\n".join(lines))
+
+
+def _render_answer(msg: dict, lang: str) -> None:
+    """回答版面：回答內容（含引用核對）→ 轉介（依問句城市）→ 免責。超出範圍改顯示多語轉介版面。
+
+    回答內容原樣顯示：回答有 諮詢／一般說明／案例／法條 四種格式，不重新拆段。
+    """
+    if msg.get("scope") == "OUT":
+        st.markdown(f"#### {t(lang, 'sec_out_of_scope')}")
+        st.markdown(t(lang, "out_of_scope_msg"))
+        _render_referral(lang, out_of_scope=True, city=msg.get("city"))
+        st.caption(t(lang, "disclaimer"))
         return
-    for text, meta, score in c_results:
-        title    = meta.get("title") or ""
-        source   = meta.get("source") or ""
-        category = meta.get("category") or ""
-        display  = meta.get("display_text", text)
-        summary  = display[:150] + ("…" if len(display) > 150 else "")
-        url      = meta.get("url") or ""
-        header   = title or f"{source} — {category}"
-        with st.expander(f"📄 {header}", expanded=False):
-            if source or category:
-                st.markdown(f"**類別**：{source}{'  —  ' + category if category else ''}")
-            st.markdown(summary)
+    st.markdown(msg["content"])
+    _render_referral(lang, city=msg.get("city"))
+    st.caption(t(lang, "disclaimer"))
+
+
+def _export_extras(msg: dict, lang: str) -> str:
+    """匯出時附在回答後面的內容：轉介、免責（與畫面一致，使用目前語言）。引用核對已在回答內容中。"""
+    if msg.get("error") or not msg.get("scope"):
+        return ""
+    out = [f"**{t(lang, 'ref_title')}**"]
+    for c in _referral_list(msg.get("scope") == "OUT", msg.get("city")):
+        bits = [t(lang, "ref_" + c["id"] + "_name")]
+        if c["phone"]:
+            bits.append(f"📞 {c['phone']}")
+        if c["url"]:
+            bits.append(f"[{t(lang, 'ref_website')}]({c['url']})")
+        out.append("- " + "　".join(bits))
+    out += ["", f"_{t(lang, 'disclaimer')}_"]
+    return "\n".join(out)
+
+
+def _render_export_toolbar(lang: str) -> None:
+    msgs = st.session_state.messages
+    first_q = next((m["content"] for m in msgs if m["role"] == "user"), "chat")
+    title = first_q.strip().replace("\n", " ")[:30]
+    labels = {"user": t(lang, "export_user"), "assistant": t(lang, "export_assistant"),
+              "exported_at": t(lang, "export_time")}
+    md = build_markdown(title, msgs, labels, lambda m: _export_extras(m, lang))
+
+    # 由呼叫端的水平容器排在頁首右側；按鈕寬度依文字（不拉伸）
+    st.download_button(t(lang, "export_md"), md, file_name=safe_filename(title, "md"),
+                       mime="text/markdown", width="content", key="dl_md", help=t(lang, "export_md_help"))
+    st.download_button(t(lang, "export_html"), build_html(title, md), file_name=safe_filename(title, "html"),
+                       mime="text/html", width="content", key="dl_html", help=t(lang, "export_html_help"))
+    st.download_button(t(lang, "export_pdf"), build_html(title, md, auto_print=True),
+                       file_name=safe_filename(title, "print.html"), mime="text/html",
+                       width="content", key="dl_pdf", help=t(lang, "export_pdf_help"))
+
+
+def _case_ctype(meta: dict) -> str:
+    """案例類型 → i18n key case_type_<ctype>（judgment / interpretation / qa / local / web）。"""
+    if meta.get("ctype"):
+        return meta["ctype"]
+    src, cat = meta.get("source", ""), meta.get("category", "") or ""
+    if src == "司法院" or cat.startswith("裁判書"):
+        return "judgment"
+    if "函釋" in cat:
+        return "interpretation"
+    return "local" if "台北" in src or "臺北" in src else "qa"
+
+
+def _render_case_results(c_results: list, lang: str) -> None:
+    """相似案例卡片：類型標籤、標題（案號）、來源／日期、150 字摘要、全文、原文連結。
+
+    只讀 st.session_state["_pending_cases"]，不重新查詢、不呼叫 LLM。
+    """
+    st.markdown("---")
+    head_l, head_r = st.columns([4, 1])
+    head_l.markdown(t(lang, "similar_cases_title"))
+    if head_r.button(t(lang, "btn_hide_cases"), key="hide_cases_btn", use_container_width=True):
+        st.session_state["_show_cases"] = False
+        st.rerun()
+    if not c_results:
+        st.info(t(lang, "no_similar_cases"))
+        return
+    for n, (text, meta, _score) in enumerate(c_results):
+        title = meta.get("title") or f"{meta.get('source', '')} {meta.get('category', '')}".strip()
+        source, category = meta.get("source") or "", meta.get("category") or ""
+        date, url = meta.get("date") or "", meta.get("url") or ""
+        body = (meta.get("display_text") or text or "").strip()
+        body = re.sub(r"^【[^】]*】\s*", "", body)
+        summary = body[:150] + ("…" if len(body) > 150 else "")
+        with st.expander(f"{t(lang, 'case_type_' + _case_ctype(meta))}｜{title}", expanded=(n == 0)):
+            info = [f"**{t(lang, 'label_source')}**：{source}" + (f"（{category}）" if category else "")]
+            if date:
+                info.append(f"**{t(lang, 'label_date')}**：{date}")
+            st.markdown("　·　".join(info))
+            st.markdown(f"> {summary}")
+            if len(body) > 150 and st.toggle(t(lang, "btn_show_full_text"), key=f"case_full_{n}"):
+                with st.container(height=300):
+                    st.markdown(body)
             if url:
-                st.markdown(f"[🔗 查看原文]({url})")
+                st.markdown(f"[{t(lang, 'link_view_source')}]({url})")
 
 
 # ==========================================
 # 6. 頁面三：AI 聊天室 (Chat Room)
+#    版面：組員 commit 55e5f06（ChatGPT 風格、匯出、處理階段、重新產生）；
+#    流程：對話式追問、引用核對、意圖分流等後端功能。
 # ==========================================
 def show_chat_room():
     render_language_switcher()
     lang = st.session_state.ui_lang
+    # 處理中：第一輪記下問題後 rerun，第二輪在輸入元件都 disabled 的狀態下產生回答（覆核 4-5）
+    _busy = st.session_state.get("_busy_prompt") is not None
 
     persona = build_system_prompt(st.session_state.user_role)
     if st.session_state.user_role == "Employee":
-        title   = t(lang, "chat_title_employee")
-        btns = [
-            (t(lang, "qe_btn1"), "我被資遣了！我的權益是什麼？"),
-            (t(lang, "qe_btn2"), "加班費怎麼算？"),
-            (t(lang, "qe_btn3"), "如何申請勞資調解？"),
-            (t(lang, "qe_btn4"), "發生職災我可以申請哪些補償？"),
-        ]
+        title = t(lang, "chat_title_employee")
+        btns = [(t(lang, f"qe_btn{i}"), t(lang, f"qe_q{i}")) for i in range(1, 5)]
     else:
-        title   = t(lang, "chat_title_employer")
-        btns = [
-            (t(lang, "qr_btn1"), "合法資遣流程？"),
-            (t(lang, "qr_btn2"), "員工連續曠職怎麼辦？"),
-            (t(lang, "qr_btn3"), "如何合法設定工時與薪資？"),
-            (t(lang, "qr_btn4"), "如何避免被員工索賠？"),
-        ]
+        title = t(lang, "chat_title_employer")
+        btns = [(t(lang, f"qr_btn{i}"), t(lang, f"qr_q{i}")) for i in range(1, 5)]
 
     role_label = t(lang, "role_label_employee" if st.session_state.user_role == "Employee" else "role_label_employer")
 
+    def _reset_chat():
+        st.session_state.messages = []
+        st.session_state.current_chat_id = None
+        st.session_state.intent_ctx = None   # drop a pending clarification
+        st.session_state["_pending_cases"] = None
+        st.session_state["_show_cases"] = False
+
     # --- 側邊欄 ---
     with st.sidebar:
-        # Brand header
         st.markdown(
             "<div style='padding:0.6rem 0 0.2rem; text-align:center;'>"
             "<span style='font-size:1.6rem;'>⚖️</span>"
@@ -1563,8 +1876,6 @@ def show_chat_room():
             unsafe_allow_html=True,
         )
         st.divider()
-
-        # Account info
         st.markdown(
             f"<p style='color:#a8c8b0; font-size:0.8rem; margin-bottom:0.15rem;'>"
             f"👤 {st.session_state.username}</p>"
@@ -1573,38 +1884,29 @@ def show_chat_room():
             unsafe_allow_html=True,
         )
 
-        if st.button(t(lang, "btn_new_chat"), use_container_width=True):
-            st.session_state.messages        = []
-            st.session_state.intent_ctx = None   # drop a pending clarification
-            st.session_state.current_chat_id = None
-            st.session_state["_pending_cases"] = None
-            st.session_state["_show_cases"]    = False
+        if st.button(t(lang, "btn_new_chat"), use_container_width=True, disabled=_busy, key="new_chat_btn"):
+            _reset_chat()
             st.rerun()
 
-        if st.button(t(lang, "search_btn"), use_container_width=True):
+        if st.button(t(lang, "search_btn"), use_container_width=True, key="open_search_btn", disabled=_busy):
             st.session_state.page = "Search"
             st.rerun()
 
-        if st.button(t(lang, "btn_switch_role"), use_container_width=True):
-            st.session_state.page            = "Landing"
-            st.session_state.messages        = []
-            st.session_state.intent_ctx = None   # drop a pending clarification
-            st.session_state.current_chat_id = None
-            st.session_state["_pending_cases"] = None
-            st.session_state["_show_cases"]    = False
+        if st.button(t(lang, "btn_switch_role"), use_container_width=True, disabled=_busy):
+            _reset_chat()
+            st.session_state.page = "Landing"
             st.rerun()
 
-        if st.button(t(lang, "btn_logout"), use_container_width=True):
+        if st.button(t(lang, "btn_logout"), use_container_width=True, disabled=_busy):
             for k in ["logged_in", "username", "user_role", "messages", "current_chat_id"]:
                 st.session_state[k] = defaults[k]
+            st.session_state.intent_ctx = None
             st.session_state["_pending_cases"] = None
-            st.session_state["_show_cases"]    = False
+            st.session_state["_show_cases"] = False
             st.session_state.page = "Login"
             st.rerun()
 
         st.divider()
-
-        # Quick questions
         st.markdown(
             f"<p style='color:#a8c8b0; font-size:0.78rem; font-weight:600;"
             f" letter-spacing:0.4px; text-transform:uppercase; margin-bottom:0.5rem;'>"
@@ -1612,12 +1914,10 @@ def show_chat_room():
             unsafe_allow_html=True,
         )
         for label, value in btns:
-            if st.button(label, use_container_width=True):
+            if st.button(label, use_container_width=True, disabled=_busy):
                 st.session_state.btn_input = value
 
         st.divider()
-
-        # Chat history
         st.markdown(
             f"<p style='color:#a8c8b0; font-size:0.78rem; font-weight:600;"
             f" letter-spacing:0.4px; text-transform:uppercase; margin-bottom:0.5rem;'>"
@@ -1634,85 +1934,135 @@ def show_chat_room():
                 local_time = updated_at.astimezone(ZoneInfo("Asia/Taipei"))
                 time_str = local_time.strftime("%m/%d %H:%M")
                 label = chat.get("title") or time_str
-                if st.button(label, key=cid, help=time_str, use_container_width=True):
-                    st.session_state.messages        = load_chat(st.session_state.username, cid)
+                if st.button(label, key=cid, help=time_str, use_container_width=True, disabled=_busy):
+                    st.session_state.messages = load_chat(st.session_state.username, cid)
                     st.session_state.intent_ctx = None   # drop a pending clarification
                     st.session_state.current_chat_id = cid
                     st.rerun()
 
-    # --- 主聊天區 ---
-    st.markdown(
-        f"<div style='border-bottom:2px solid #e6dece; padding-bottom:0.6rem; margin-bottom:0.5rem;'>"
-        f"<h2 style='color:#1a3a28; font-size:1.35rem; font-weight:700; margin:0;'>"
-        f"⚖️ {title}</h2>"
-        f"<span style='color:#7a6e58; font-size:0.85rem;'>勞動基準法 AI 顧問 · 勞動部法規資料庫</span>"
-        f"</div>",
-        unsafe_allow_html=True,
-    )
+    # --- 主聊天區：頁首一列（左：名稱＋說明；右：匯出按鈕，有對話時才出現） ---
+    with st.container(horizontal=True, vertical_alignment="center", key="chat_topbar"):
+        st.markdown(
+            f"<div class='chat-header'><span class='name'>⚖️ {title}</span>"
+            f"<span class='sub'>{t(lang, 'chat_subtitle')}</span></div>",
+            unsafe_allow_html=True, width="stretch",
+        )
+        if st.session_state.messages and not _busy:
+            _render_export_toolbar(lang)
+
+    # 空白對話：置中歡迎語＋建議問題
+    if not st.session_state.messages and not _busy:
+        st.markdown(
+            f"<div class='empty-hero'><div class='logo'>⚖️</div>"
+            f"<h1>{t(lang, 'empty_greeting')}</h1><p>{t(lang, 'empty_hint')}</p></div>",
+            unsafe_allow_html=True,
+        )
+        cols = st.columns(2)
+        for i, (label, value) in enumerate(btns):
+            if cols[i % 2].button(f"{label}", key=f"suggest_{i}", use_container_width=True):
+                st.session_state.btn_input = value
+                st.rerun()
 
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
+            if msg["role"] == "assistant" and msg.get("scope"):
+                _render_answer(msg, lang)
+            else:   # 使用者訊息、追問、錯誤訊息、舊版對話紀錄
+                st.markdown(msg["content"])
 
-    # ── 「查看相似案例」按鈕（出現在最後一則 AI 回答之後）──
+    # ── 回答失敗時提供「重新產生」──
+    _last = st.session_state.messages[-1] if st.session_state.messages else None
+    if _last and _last.get("role") == "assistant" and _last.get("error") and _last.get("retry_prompt"):
+        if st.button(t(lang, "btn_retry"), key="retry_btn"):
+            st.session_state.btn_input = _last["retry_prompt"]
+            st.rerun()
+
+    # ── 「查看相似案例」按鈕（出現在最後一則 AI 回答之後；追問與超出範圍不提供）──
     _has_cases = bool(st.session_state.get("_pending_cases"))
-    _last_is_assistant = (
-        bool(st.session_state.messages)
-        and st.session_state.messages[-1]["role"] == "assistant"
-    )
-    if _has_cases and _last_is_assistant:
+    _last_is_answer = bool(_last) and _last.get("role") == "assistant" and _last.get("scope") == "IN"
+    if _has_cases and _last_is_answer:
         if not st.session_state.get("_show_cases"):
-            if st.button("🔍 查看相似案例"):
+            if st.button(t(lang, "btn_show_cases")):
                 st.session_state["_show_cases"] = True
                 st.rerun()
         else:
             _render_case_results(st.session_state["_pending_cases"], lang)
 
-    # Review item 4-5: lock the input while a question is being answered.
-    # A submission is parked in _pending_prompt and the page reruns with the
-    # chat box disabled; only then is the question processed. Anything
-    # submitted while busy (double click, quick-question button) is dropped.
-    busy = st.session_state.get("_pending_prompt") is not None
-    new = st.chat_input(t(lang, "chat_input_placeholder"), disabled=busy)
+    prompt = st.chat_input(
+        t(lang, "chat_input_busy") if _busy else t(lang, "chat_input_placeholder"), disabled=_busy
+    )
     if st.session_state.btn_input:
-        new = new or st.session_state.btn_input
+        prompt = st.session_state.btn_input
         st.session_state.btn_input = None
-    if new and not busy:
-        st.session_state["_pending_prompt"] = new
-        st.rerun()
 
-    prompt = st.session_state.get("_pending_prompt")
-    if prompt:
-        # Cleared before processing: a page reload mid-answer must not
-        # submit the same question again.
-        st.session_state["_pending_prompt"] = None
-        # Clear previous case results when a new question is submitted
+    # 輸入檢查：空白一律擋；少於 2 字也擋，但追問中允許單字回答（如時數「4」）
+    if prompt is not None and not _busy:
+        prompt = prompt.strip()
+        _in_followup = st.session_state.get("intent_ctx") is not None
+        if not prompt or (len(prompt) < 2 and not _in_followup):
+            st.toast(t(lang, "err_input_too_short"), icon="⚠️")
+            prompt = None
+
+    # 第一輪：記下問題、顯示在對話中，立刻 rerun 讓所有輸入元件變成 disabled
+    if prompt and not _busy:
         st.session_state["_pending_cases"] = None
-        st.session_state["_show_cases"]    = False
-
-        with st.chat_message("user"):
-            st.markdown(prompt)
+        st.session_state["_show_cases"] = False
         st.session_state.messages.append({"role": "user", "content": prompt})
-
-        with st.chat_message("assistant"):
-            # Spinner covers retrieval only; the answer then streams in
-            with st.spinner(t(lang, "thinking_spinner")):
-                resp = _handle_prompt(prompt, persona, lang)
-            if isinstance(resp, str):
-                st.markdown(resp)
-            else:
-                resp = st.write_stream(resp)
-        reply = {"role": "assistant", "content": str(resp)}
-        if isinstance(resp, ClarifyReply):
-            reply["clarify"] = resp.questions      # kept with the chat for reference
-        st.session_state.messages.append(reply)
-
-        if not st.session_state.current_chat_id:
-            st.session_state.current_chat_id = str(uuid.uuid4())
-
-        save_chat(st.session_state.username, st.session_state.current_chat_id, st.session_state.messages)
-
+        st.session_state["_busy_prompt"] = prompt
         st.rerun()
+
+    # 第二輪：產生回答（此時輸入框、按鈕都鎖住）
+    if _busy:
+        prompt = st.session_state["_busy_prompt"]
+        # 不用 try/finally：若產生途中被 rerun 打斷，_busy_prompt 仍保留，下一輪會接著回答，
+        # 不會留下沒有回答的問題。_answer_prompt 內部已處理所有錯誤。
+        _answer_prompt(prompt, persona, lang)
+        st.session_state["_busy_prompt"] = None
+        st.rerun()
+
+
+def _answer_prompt(prompt: str, persona: str, lang: str) -> None:
+    """顯示處理階段、串流回答，存成一則 assistant 訊息並寫入歷史紀錄。"""
+    clarify = None
+    with st.chat_message("assistant"):
+        status = st.status(t(lang, "stage_retrieving"), expanded=False)
+        try:
+            # 不用 with status:——離開 with 會自動標成完成；這裡要等串流結束才標
+            status.write(t(lang, "stage_retrieving_detail"))
+            resp = _handle_prompt(prompt, persona, lang)
+            if isinstance(resp, ClarifyReply):
+                clarify = resp.questions
+            status.update(label=t(lang, "stage_generating"), state="running")
+            resp, failed = _stream_safely(resp, lang)
+            # 早期錯誤（例如缺 API key）以「🚨」開頭的字串回傳：視為失敗，不套回答版面
+            if isinstance(resp, str) and resp.lstrip().startswith("🚨"):
+                failed = True
+            status.update(label=t(lang, "stage_error" if failed else "stage_done"),
+                          state="error" if failed else "complete")
+        except Exception as e:  # 檢索／前置分析失敗，尚未開始串流
+            print(f"[STREAM] 回答前失敗：{e!r}", flush=True)
+            status.update(label=t(lang, "stage_error"), state="error")
+            msg = t(lang, "err_stream_interrupted").format(err=type(e).__name__)
+            st.error(msg)
+            resp, failed = "🚨 " + msg, True
+    # 追問（ClarifyReply）不是正式回答：不套回答版面、不附轉介
+    scope = None
+    if not failed and clarify is None:
+        scope = "OUT" if str(resp).strip().startswith(OUT_OF_SCOPE_TEXT.strip()[:12]) else "IN"
+    # 城市：這句沒提到就沿用這段對話較早提到的（例：「我在高雄…」→ 追問 →「直接回答」）
+    city = detect_city(prompt) or next(
+        (c for m in reversed(st.session_state.messages)
+         if m.get("role") == "user" and (c := detect_city(str(m.get("content", ""))))), None)
+    reply = {"role": "assistant", "content": str(resp), "error": failed,
+             "retry_prompt": prompt if failed else None, "scope": scope, "city": city}
+    if clarify is not None:
+        reply["clarify"] = clarify
+    st.session_state.messages.append(reply)
+
+    if not st.session_state.current_chat_id:
+        st.session_state.current_chat_id = str(uuid.uuid4())
+
+    save_chat(st.session_state.username, st.session_state.current_chat_id, st.session_state.messages)
 
 
 # ==========================================
@@ -1723,19 +2073,23 @@ def show_chat_room():
 # @st.cache_resource ensures this runs only once per process lifetime.
 # The BM25 indexes are warmed here too: jieba-tokenising the case corpus
 # takes ~20 s, which would otherwise land on the first user's first question.
-_startup_backend = "numpy"
-_startup_res = _load_chroma_index() if VECTOR_BACKEND == "chroma" else None
-if _startup_res is not None:
-    _startup_backend = "chroma"
-    _, _, _, _lt, _lm, _ct, _cm = _startup_res
-else:
-    if VECTOR_BACKEND == "chroma":
-        st.warning("⚠️ Chroma 索引載入失敗（已嘗試重建），已自動退回 NumPy 路徑。詳情請查看終端機日誌。")
-    _, _, _lt, _lm, _, _ct, _cm = _load_index()
-if HYBRID_SEARCH:
-    _load_bm25("law", _startup_backend, _lt, _lm)
-    _load_bm25("cases", _startup_backend, _ct, _cm)
-_penalty_index(_startup_backend, _lt, _lm)
+# DEMO_MODE（沒有 .env）不預載：只看前台；切到 LLM 時第一次提問才載入。
+_startup_backend = "chroma" if VECTOR_BACKEND == "chroma" else "numpy"
+if not DEMO_MODE:
+    _startup_backend = "numpy"
+    _startup_res = _load_chroma_index() if VECTOR_BACKEND == "chroma" else None
+    if _startup_res is not None:
+        _startup_backend = "chroma"
+        _, _, _, _lt, _lm, _ct, _cm = _startup_res
+    else:
+        if VECTOR_BACKEND == "chroma":
+            st.warning("⚠️ Chroma 索引載入失敗（已嘗試重建），已自動退回 NumPy 路徑。詳情請查看終端機日誌。")
+        _, _, _lt, _lm, _, _ct, _cm = _load_index()
+    if HYBRID_SEARCH:
+        _load_bm25("law", _startup_backend, _lt, _lm)
+        _load_bm25("cases", _startup_backend, _ct, _cm)
+    _penalty_index(_startup_backend, _lt, _lm)
+
 
 inject_css()
 

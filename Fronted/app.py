@@ -664,6 +664,33 @@ def _article_db(backend: str, _texts: list, _metas: list) -> dict:
 _PENALTY_KW = ("罰", "違法", "違反", "檢舉", "申訴")
 
 
+CASE_PROMPT_POOL = 10   # case results considered when choosing the prompt's cases
+
+
+def _is_judgment(meta: dict) -> bool:
+    return meta.get("source") == "司法院" or (meta.get("category") or "").startswith("裁判書")
+
+
+def _prompt_cases(plan, pool: list, shown: list) -> list:
+    """Cases that go into the prompt.
+
+    Consult / general answers: official Q&A and rulings (勞動部, 臺北市勞動局)
+    first, in retrieval order, then judgments. Judgment chunks quote spoken
+    testimony and outnumber the official Q&A ~8:1, so they often took both
+    slots for colloquial questions (「主管不讓我辭職」 → 2 judgments, while
+    「勞工自請辭職應在幾天前預告雇主？」 sat at rank 7). Case-search answers
+    keep plain retrieval order; the 「查看相似案例」 list is unchanged.
+    """
+    n = plan.cases_in_prompt
+    if n <= 0:
+        return []
+    if plan.mode != "consult":
+        return shown[:n]
+    official = [r for r in pool if not _is_judgment(r[1])]
+    judgments = [r for r in pool if _is_judgment(r[1])]
+    return (official + judgments)[:n]
+
+
 def _wants_penalty(query: str, violation: bool | None) -> bool:
     """Employers always get the penalty exposure (it's their legal risk);
     workers when the question is about a violation or asks about penalties."""
@@ -1320,8 +1347,11 @@ def query_rag_system(
             _case_vec = lambda k, kc: _chroma_search(model, cases_col, search_query, top_k=k, _top_k_chunks=kc)
         else:
             _case_vec = lambda k, kc: _search(model, search_query, case_emb, case_texts, case_metas, top_k=k, _top_k_chunks=kc)
-        c_results = _retrieve(_case_vec, "cases", _backend, search_query, case_texts, case_metas,
-                              top_k=plan.case_k)
+        # A wider pool so the consult prompt can prefer official Q&A / rulings
+        # that rank just below the judgments (see _prompt_cases).
+        c_pool = _retrieve(_case_vec, "cases", _backend, search_query, case_texts, case_metas,
+                           top_k=max(plan.case_k, CASE_PROMPT_POOL))
+        c_results = c_pool[:plan.case_k]
         _t_case_search = time.perf_counter()
 
         _overtime_kw = next(r["keywords"] for r in FORCE_ARTICLE_RULES if r["name"] == "加班延長工時")
@@ -1341,7 +1371,7 @@ def query_rag_system(
 
         # Cases go into the prompt per the plan (find_cases: all 5, consult: top 2,
         # law lookup: none); the full list is also kept for the "查看相似案例" button.
-        case_ctx = build_case_ctx(c_results[:plan.cases_in_prompt])
+        case_ctx = build_case_ctx(_prompt_cases(plan, c_pool, c_results))
         st.session_state["_pending_cases"] = c_results
         st.session_state["_show_cases"]    = False
 

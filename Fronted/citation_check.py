@@ -149,6 +149,9 @@ def _numbers(text: str) -> set[int]:
     return vals
 
 
+_WESTERN_YEARS = (1912, 2100)   # 民國元年 = 1912
+
+
 def _summary_numbers(line: str) -> set[int]:
     """Whole numbers an article summary asserts, minus the citation itself and
     fractions/decimals (「1/3」, 「1.33 倍」, 「三分之一」)."""
@@ -193,11 +196,16 @@ def check_answer(answer: str, articles: dict[tuple, str]) -> CheckResult:
                 res.problems.append(f"「{label}第{c.para}項」不存在（該條只有 {n} 項）。")
                 seen.add((key, c.para))
         if c.in_basis:
-            missing = sorted(_summary_numbers(c.line) - _numbers(line_text[c.line]))
+            in_text = _numbers(line_text[c.line])
+            # Statutes date things in 民國 years; a summary may say 2005 for 民國 94.
+            missing = sorted(n for n in _summary_numbers(c.line) - in_text
+                             if not (_WESTERN_YEARS[0] <= n <= _WESTERN_YEARS[1] and n - 1911 in in_text))
             if missing and (c.line, "num") not in seen:
                 labels = "、".join(dict.fromkeys(f"{x.law}{x.article_no.replace(' ', '')}"
                                                  for x in res.citations if x.line == c.line))
-                res.problems.append(f"「{labels}」的說明中數字 {', '.join(map(str, missing))} 與條文原文不符，請核對。")
+                res.problems.append(
+                    f"「{labels}」的說明提到 {', '.join(map(str, missing))}，但這些條文的原文中找不到"
+                    f"（可能是年份、其他法規的規定或推算結果），請核對。")
                 seen.add((c.line, "num"))
     return res
 
@@ -209,5 +217,5 @@ def format_result(res: CheckResult) -> str:
     if not res.problems:
         return f"\n\n> 🔎 **引用核對**：本回答引用 {res.checked} 條法條，已逐條比對資料庫原文，條號與數字相符。"
     lines = "\n".join(f"> - {p}" for p in res.problems)
-    return (f"\n\n> ⚠️ **引用核對**：本回答引用 {res.checked} 條法條，以下內容與資料庫原文不符，"
+    return (f"\n\n> ⚠️ **引用核對**：本回答引用 {res.checked} 條法條，以下內容無法從資料庫原文驗證，"
             f"請以原文為準：\n{lines}")

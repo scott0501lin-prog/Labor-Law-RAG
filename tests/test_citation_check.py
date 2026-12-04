@@ -83,3 +83,17 @@ class TestFalseAlarmFixes(unittest.TestCase):
     def test_explicit_law_is_not_reassigned(self):
         r = check_answer("勞動基準法施行細則第 70 條規定如下。", DB)
         self.assertTrue(any("施行細則第70條" in p for p in r.problems))
+
+
+class TestYearsAndWording(unittest.TestCase):
+    def test_western_year_matches_minguo_year_in_text(self):
+        db = dict(DB)
+        db[("勞工退休金條例", "第 8 條")] = "【勞工退休金條例 第 8 條】\n本條例自中華民國九十四年七月一日施行。"
+        r = check_answer("### 法條依據\n- 勞工退休金條例第 8 條：2005 年 7 月 1 日起施行。", db)
+        self.assertEqual(r.problems, [])
+
+    def test_year_not_in_cited_article_is_reported_softly(self):
+        r = check_answer("### 法條依據\n- 勞動基準法第 30 條：2005 年起雇主應置備出勤紀錄。", DB)
+        self.assertEqual(len(r.problems), 1)
+        self.assertIn("找不到", r.problems[0])
+        self.assertNotIn("不符", r.problems[0])

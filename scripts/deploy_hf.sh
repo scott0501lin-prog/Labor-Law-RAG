@@ -16,6 +16,17 @@ FILES=(
   backend/embeddings/law_docs_bgem3.json
   backend/embeddings/cases_embeddings_bgem3.npy
   backend/embeddings/cases_docs_bgem3.json
+  # Demo engine's local article matching (search_backend.py); judicial_cases.json
+  # is left out: 16 MB and not in LFS, which HF rejects (Demo then skips judgments).
+  backend/scraper2/data/labor_standards_act.json
+  backend/scraper2/data/labor_standards_rules.json
+  backend/scraper2/data/labor_pension_act.json
+  backend/scraper2/data/occupational_accident_act.json
+  backend/scraper2/data/minimum_wage_act.json
+  backend/scraper2/data/leave_rules.json
+  backend/scraper2/data/mol_faq_cases.json
+  backend/scraper2/data/mol_fint_cases.json
+  backend/scraper2/data/taipei_faq_cases.json
 )
 
 git diff --quiet HEAD -- "${FILES[@]}" || echo "Note: uncommitted changes are NOT deployed (snapshot uses HEAD)." >&2

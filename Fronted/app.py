@@ -930,7 +930,14 @@ class ClarifyReply(str):
         return obj
 
 
-def _pick_questions(cl: dict, lang: str, known_text: str = "") -> list[dict]:
+def _overtime_ready(analysis: dict) -> bool:
+    """True when the overtime facts are complete enough for overtime_calc."""
+    ot = analysis.get("overtime") if isinstance(analysis.get("overtime"), dict) else None
+    return bool(ot) and overtime_pay(ot.get("day_type"), ot.get("hours"), monthly_wage=ot.get("monthly_wage"),
+                                     hourly_wage=ot.get("hourly_wage")) is not None
+
+
+def _pick_questions(cl: dict, lang: str, known_text: str = "", exclude: set | None = None) -> list[dict]:
     """Clarifying questions from the team's catalogue (clarify_scenarios.py):
     the model only names the question ids, so the same situation is always
     asked with the same wording and options. Questions whose facts already
@@ -939,7 +946,7 @@ def _pick_questions(cl: dict, lang: str, known_text: str = "") -> list[dict]:
     translation of those questions when it lines up."""
     ask = [str(x).strip() for x in (cl.get("ask") or []) if isinstance(x, (str, int))]
     tr_all = _clean_questions(cl.get("translated"))
-    done = answered_ids(known_text)
+    done = answered_ids(known_text) | set(exclude or ())
     keep = [i for i, qid in enumerate(ask) if qid not in done]
     if done & set(ask):
         print(f"[INTENT] 已提供的事實不再追問：{sorted(done & set(ask))}")
@@ -1157,14 +1164,24 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
         search = query
     cl = analysis.get("clarify") or {}
     known = "\n".join([str(m.get("content", "")) for m in history if m.get("role") == "user"] + [prompt])
-    questions = _pick_questions(cl, lang, known)
-    print(f"[INTENT] 情境={cl.get('scenario')!r} ask={cl.get('ask')}")
+    # Questions already asked in an earlier round count as answered once the
+    # user has replied, even tersely (「5萬 休息日 沒有」 answered 責任制 with
+    # 「沒有」, and the next round asked it again). Not answering one = skip.
+    asked_before = set(ctx.get("asked", [])) if ctx and analysis.get("is_followup") else set()
+    questions = _pick_questions(cl, lang, known, exclude=asked_before)
+    print(f"[INTENT] 情境={cl.get('scenario')!r} ask={cl.get('ask')} 已問過={sorted(asked_before)}")
     needs = bool(cl.get("needed")) and bool(questions) and analysis.get("intent") == "solve_problem"
+    if needs and _overtime_ready(analysis):
+        # Wage, day type and hours are known: the pay can be computed, so answer
+        # instead of asking about evidence or exemptions (covered in the answer).
+        print("[INTENT] 加班費試算所需資料已齊全 → 不再追問")
+        needs, questions = False, []
 
     if needs and rounds < MAX_FOLLOWUP_ROUNDS:
         print(f"[INTENT] 分支: 補問 (round={rounds + 1}) | {[q['q'] for q in questions]}")
         st.session_state.intent_ctx = {"query": query, "search": search, "rounds": rounds + 1,
-                                       "questions": questions, "analysis": analysis}
+                                       "questions": questions, "analysis": analysis,
+                                       "asked": sorted(asked_before | {q["id"] for q in questions})}
         st.session_state["_pending_cases"] = None
         _ti = st.session_state.pop("_t_intent", 0.0) or 0.0
         _rag_logger.info(f"q={prompt[:25]!r} clarify intent_call={_ti:.3f}s e2e={_ti:.3f}s "

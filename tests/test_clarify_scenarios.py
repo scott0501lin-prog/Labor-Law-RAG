@@ -30,6 +30,13 @@ class TestAnswered(unittest.TestCase):
     def test_chinese_numerals(self):
         self.assertIn("a1", answered_ids("我在這家公司工作兩年了，特休被拒"))
 
+    def test_severance_facts(self):
+        text = "我在公司做了 8 年，最近公司業務緊縮要資遣我，我的資遣費要怎麼算？有上限嗎？\n勞退新制，月薪4萬"
+        ids = answered_ids(text)
+        self.assertTrue({"d3", "d7", "d8"} <= ids)   # tenure, pension plan, wage
+        self.assertNotIn("d7", answered_ids("公司要資遣我，資遣費怎麼算？"))
+        self.assertEqual([q["id"] for q in build_questions(["d7", "d8"])], ["d7", "d8"])
+
 
 if __name__ == "__main__":
     unittest.main()

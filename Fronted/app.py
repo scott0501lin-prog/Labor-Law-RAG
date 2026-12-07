@@ -1019,6 +1019,18 @@ def _is_skip(text: str) -> bool:
     return len(text) <= SKIP_MAX_LEN and any(kw in text for kw in SKIP_FOLLOWUP_TRIGGERS)
 
 
+_QUESTION_MARKERS = ("?", "？", "嗎", "怎麼", "如何", "為什麼", "能不能", "可不可以", "是不是")
+
+
+def _is_fact_reply(text: str) -> bool:
+    """A short statement with no question in it: right after a clarifying
+    question it adds facts to the original question, even when it doesn't
+    answer the questions we asked (「勞退新制，月薪4萬」 after being asked
+    about notice and payment was taken as a new question about 勞退)."""
+    s = text.strip()
+    return 0 < len(s) <= 40 and not any(m in s for m in _QUESTION_MARKERS)
+
+
 # ── Demo 回答引擎（組員 commit 55e5f06；2026-12-04 整合）────────────────────
 # 不呼叫 LLM：回答由 ddgs 網路搜尋（政府網站）＋本機法條比對整理成固定版面。
 # 用於沒有 API key 時看前台；回答不是由本系統資料庫檢索生成，畫面上會註明。
@@ -1147,6 +1159,19 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
         st.session_state.intent_ctx = None
         intent, laws = heuristic_intent(prompt), detect_laws(prompt)
         return query_rag_system(prompt, persona, lang, intent=intent, laws=laws, history=history)
+
+    if ctx and not analysis.get("is_followup") and _is_fact_reply(prompt):
+        # The model read a bare statement as a new question; it supplements the
+        # original one. Keep the original analysis (intent, laws, scenario) and
+        # take only newly stated overtime facts from this call.
+        print(f"[INTENT] 補問後的陳述句 {prompt!r} 被判為新問題 → 改為補充原問題")
+        ot_new = analysis.get("overtime") if isinstance(analysis.get("overtime"), dict) else {}
+        analysis = dict(ctx["analysis"])
+        if ot_new:
+            ot_old = analysis.get("overtime") if isinstance(analysis.get("overtime"), dict) else {}
+            analysis["overtime"] = {**ot_old, **{k: v for k, v in ot_new.items() if v is not None}}
+        analysis["is_followup"] = True
+        analysis["translated_query"] = f"{ctx['query']}（補充：{prompt}）"
 
     if ctx and not analysis.get("is_followup"):
         rounds = 0                        # the user moved on to a new question

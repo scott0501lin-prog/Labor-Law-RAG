@@ -44,6 +44,12 @@ class TestAnswered(unittest.TestCase):
         self.assertIn("l2", answered_ids("請病假被扣全勤獎金"))
         self.assertNotIn("l2", answered_ids("請病假公司可以不准嗎？"))
 
+    def test_injury_facts(self):
+        ids = answered_ids("我早上騎車正常路線上班途中發生車禍骨折，沒辦法工作休養了兩個月，這算職災嗎？薪水怎麼算？")
+        self.assertTrue({"i1", "i3", "i5"} <= ids)   # commuting, treated, unable to work
+        self.assertNotIn("i6", ids)                  # company compensation: not given
+        self.assertEqual(answered_ids("工作受傷，公司需要負責嗎？") & {"i1", "i3", "i5"}, set())
+
 
 if __name__ == "__main__":
     unittest.main()

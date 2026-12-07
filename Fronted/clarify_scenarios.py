@@ -164,6 +164,10 @@ KNOWN_FACTS: list[tuple[_re.Pattern, tuple[str, ...]]] = [
     (_re.compile(rf"(?:月薪|時薪|日薪|薪水|薪資|底薪)[^，,。]{{0,3}}?[{_CN_NUM}萬千]+"), ("o1", "d8")),
     # what is deducted: 「全薪都要扣光」「扣我全勤獎金」「薪水被扣」
     (_re.compile(r"扣[^，,。]{0,4}(?:薪|工資|全勤)|(?:全薪|薪水|薪資|工資|全勤)[^，,。]{0,6}扣"), ("l2",)),
+    # injury: when it happened (at work / commuting), medical treatment, unable to work
+    (_re.compile(r"上班途中|下班途中|上下班途中|通勤|工作中|工作時|上班時"), ("i1",)),
+    (_re.compile(r"骨折|住院|開刀|手術|就醫|看醫生|診斷|醫院|急診"), ("i3",)),
+    (_re.compile(r"(?:沒辦法|無法|不能)(?:工作|上班)|休養"), ("i5",)),
     # pension plan: 「勞退新制」「舊制」「新舊制都有」
     (_re.compile(r"新制|舊制"), ("d7",)),
     # overtime day type

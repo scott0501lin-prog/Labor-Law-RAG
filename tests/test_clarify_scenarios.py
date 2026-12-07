@@ -37,6 +37,13 @@ class TestAnswered(unittest.TestCase):
         self.assertNotIn("d7", answered_ids("公司要資遣我，資遣費怎麼算？"))
         self.assertEqual([q["id"] for q in build_questions(["d7", "d8"])], ["d7", "d8"])
 
+    def test_sick_leave_facts(self):
+        ids = answered_ids("我這幾天重感冒住院請病假，公司說請病假全薪都要扣光，這樣合法嗎？")
+        self.assertIn("l2", ids)       # what is deducted: given
+        self.assertNotIn("l1", ids)    # days used this year: not given
+        self.assertIn("l2", answered_ids("請病假被扣全勤獎金"))
+        self.assertNotIn("l2", answered_ids("請病假公司可以不准嗎？"))
+
 
 if __name__ == "__main__":
     unittest.main()

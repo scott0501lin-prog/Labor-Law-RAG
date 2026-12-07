@@ -930,6 +930,9 @@ class ClarifyReply(str):
         return obj
 
 
+_OVERTIME_CALC_IDS = {"o1", "o2", "o3"}   # wage, day type, hours (clarify_scenarios.py)
+
+
 def _overtime_ready(analysis: dict) -> bool:
     """True when the overtime facts are complete enough for overtime_calc."""
     ot = analysis.get("overtime") if isinstance(analysis.get("overtime"), dict) else None
@@ -1195,6 +1198,21 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
     asked_before = set(ctx.get("asked", [])) if ctx and analysis.get("is_followup") else set()
     questions = _pick_questions(cl, lang, known, exclude=asked_before)
     print(f"[INTENT] 情境={cl.get('scenario')!r} ask={cl.get('ask')} 已問過={sorted(asked_before)}")
+    if isinstance(analysis.get("overtime"), dict):
+        # The user wants their overtime pay: only wage, day type and hours change
+        # the amount. Evidence / 責任制 questions (o4, o5) are covered in the
+        # answer — 「月薪 36,000，上週六被叫去加班」 was asked both.
+        # Asked from what overtime_calc still lacks, so a missing fact the model
+        # didn't pick (e.g. hours) is still asked.
+        ot = analysis["overtime"]
+        lacking = [qid for qid, have in (("o1", ot.get("monthly_wage") or ot.get("hourly_wage")),
+                                         ("o2", ot.get("day_type")), ("o3", ot.get("hours")))
+                   if not have and qid not in asked_before and qid not in answered_ids(known)]
+        dropped = [q["id"] for q in questions if q["id"] not in lacking]
+        if dropped:
+            print(f"[INTENT] 加班費試算只問計算所需的事實，略過：{dropped}")
+        questions = build_questions(lacking, limit=MAX_CLARIFY_QUESTIONS) if lang == "繁體中文" else \
+            [q for q in questions if q["id"] in lacking]
     needs = bool(cl.get("needed")) and bool(questions) and analysis.get("intent") == "solve_problem"
     if needs and _overtime_ready(analysis):
         # Wage, day type and hours are known: the pay can be computed, so answer

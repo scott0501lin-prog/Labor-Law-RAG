@@ -753,6 +753,7 @@ from intent_router import make_plan, heuristic_intent, detect_laws, INTENTS
 from penalties import build_penalty_map, penalties_for, label_paragraphs
 from overtime_calc import overtime_pay
 import labor_calc
+from scope_guard import keep_in_scope
 from clarify_scenarios import build_questions, answered_ids
 from citation_check import check_answer, format_result
 
@@ -1028,6 +1029,19 @@ def _is_skip(text: str) -> bool:
 _QUESTION_MARKERS = ("?", "？", "嗎", "怎麼", "如何", "為什麼", "能不能", "可不可以", "是不是")
 
 
+_THIRD_PERSON = re.compile(r"勞工|雇主|事業單位|員工|受僱者|人員")
+_FIRST_PERSON = re.compile(r"我|本人|自己|my\b|\bI\b|\bme\b", re.I)
+
+
+def _is_general_question(text: str) -> bool:
+    """A question about the rules in the third person (「勞工因故未於休假日出席
+    教育訓練，是否以曠工論？」), not about the asker's own situation. The
+    answer covers the cases; asking 「您在公司工作多久了？」 makes no sense —
+    on the 台北 FAQ sample 6 of 20 such questions were asked about their
+    situation, and 「直接回答」 then gave a less complete answer."""
+    return bool(_THIRD_PERSON.search(text)) and not _FIRST_PERSON.search(text)
+
+
 def _is_fact_reply(text: str) -> bool:
     """A short statement with no question in it: right after a clarifying
     question it adds facts to the original question, even when it doesn't
@@ -1231,6 +1245,9 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
         questions = build_questions(lacking, limit=MAX_CLARIFY_QUESTIONS) if lang == "繁體中文" else \
             [q for q in questions if q["id"] in lacking]
     needs = bool(cl.get("needed")) and bool(questions) and analysis.get("intent") == "solve_problem"
+    if needs and not ctx and _is_general_question(prompt):
+        print(f"[INTENT] 第三人稱的一般問題 → 不反問，直接回答（模型挑了 {[q['id'] for q in questions]}）")
+        needs, questions = False, []
     if needs and labor_calc.compute(analysis.get("calc"), cl.get("scenario")) is not None:
         print("[INTENT] 試算所需資料已齊全 → 不再追問")
         needs, questions = False, []
@@ -1262,6 +1279,11 @@ def _answer(query: str, analysis: dict, persona: str, lang: str, history: list,
     questions switch the answer to the general format and are listed as the
     information still needed. *search* (default: query) is the retrieval text."""
     intent = analysis.get("intent") if analysis.get("intent") in INTENTS else heuristic_intent(query)
+    if intent == "out_of_scope" and keep_in_scope(query):
+        # The intent call's scope varies run to run (「勞工是否可請安胎假？」); a
+        # labor-condition question naming no out-of-scope subject is answered.
+        print(f"[INTENT] 意圖判為範圍外，但問題屬勞動條件且未提到範圍外主題 → 改為回答")
+        intent = heuristic_intent(query)
     laws = analysis.get("laws") or detect_laws(query)
     missing = [q["q"] for q in (unanswered or [])]
     # Overtime pay is computed in code (overtime_calc.py): same facts, same numbers.
@@ -1471,6 +1493,10 @@ def query_rag_system(
 
         final_prompt = build_user_prompt(law_ctx, user_prompt, lang_rule, missing_note,
                                          case_ctx=case_ctx, mode=mode)
+        if keep_in_scope(user_prompt):
+            # Same rule for the answer call's own <scope> (scope_guard.py): it
+            # referred 投票日放假 (§37) and 外籍移工 退休準備金 (§56) on some runs.
+            final_prompt += "\n\n（系統判定：本題屬於本系統的資料範圍，<scope> 寫 IN；資料不足之處在回答中說明。）"
         _t_prompt = time.perf_counter()
 
     except Exception as e:

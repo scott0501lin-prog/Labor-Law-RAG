@@ -60,6 +60,8 @@ INTENT_ANALYSIS_PROMPT = """\
   "violation": true 或 false,
   "overtime": {{"day_type": "平日／休息日／國定假日／例假日 或 null", "hours": 數字或 null,
                "monthly_wage": 數字或 null, "hourly_wage": 數字或 null}} 或 null,
+  "calc": {{"type": "severance／annual_leave／notice", "years": 整數或 null, "months": 整數或 null,
+            "days": 整數或 null, "monthly_wage": 數字或 null, "pension": "新制／舊制 或 null"}} 或 null,
   "clarify": {{
     "needed": true 或 false,
     "scenario": "反問清單中的情境代號，或 other",
@@ -82,7 +84,7 @@ INTENT_ANALYSIS_PROMPT = """\
 - is_followup：translated_query 有用到先前對話的內容時為 true（包括回答助理的反問），否則 false。
   助理剛反問完，使用者只補充事實（例：「勞退新制，月薪4萬」）而沒有提出新問題時，即使補充的不是
   助理問的那幾題，也是在補充原問題：is_followup 為 true，translated_query 為原問題加上這些事實
-- intent、laws、violation、overtime、clarify 都以改寫後的完整問題判斷。
+- intent、laws、violation、overtime、calc、clarify 都以改寫後的完整問題判斷。
 - intent 定義：
   - solve_problem：描述自己的處境，想知道權益或怎麼處理（勞資爭議諮詢）
   - find_cases：想看案例、判決、函釋、問答或實際處理情形（例：「資遣的判決」「加班費的函釋」）
@@ -100,6 +102,13 @@ INTENT_ANALYSIS_PROMPT = """\
   未依法預告就解僱），或直接詢問罰則、罰鍰、檢舉時為 true；單純詢問制度內容或計算方式為 false
 - overtime：只有在使用者想知道自己某次加班可以拿多少加班費時填寫（含先前對話提供的事實），其他問題給 null。
   數字一律換成阿拉伯數字（「月薪五萬」→ monthly_wage 50000；「三小時」→ hours 3），不知道的欄位填 null，不要猜。
+- calc：只有在使用者想知道自己的資遣費金額（severance）、特休天數（annual_leave）或預告期間（notice）時填寫
+  （含先前對話提供的事實），其他問題（包括只問制度規定、沒有提到自己的處境）給 null。
+  - 年資拆成整數的 years、months、days（「三年半」→ years 3, months 6；「做了 45 天」→ days 45），
+    沒說的部分填 null；完全不知道年資時三個都填 null。
+  - monthly_wage：使用者說的月薪或平均工資；pension：使用者說「新制」或「舊制」才填，
+    「兩者都有」「不確定」或沒說都填 null。只有 severance 需要這兩個欄位。
+  - 勞工自己辭職問「要提前多久說」→ notice；問自己有幾天特休 → annual_leave。不知道的欄位填 null，不要猜。
 - clarify：本系統要像顧問一樣先弄清楚狀況再給建議，不要把各種可能情況全部列給使用者。
   反問只能從下方「反問清單」挑選，用問題代號表示，不要自己寫新的問題。
   - needed 為 true 的條件（全部成立）：intent 為 solve_problem；使用者（含先前對話）沒有提供某些事實，

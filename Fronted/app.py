@@ -752,6 +752,7 @@ from prompt_helpers import (
 from intent_router import make_plan, heuristic_intent, detect_laws, INTENTS
 from penalties import build_penalty_map, penalties_for, label_paragraphs
 from overtime_calc import overtime_pay
+import labor_calc
 from clarify_scenarios import build_questions, answered_ids
 from citation_check import check_answer, format_result
 
@@ -930,7 +931,9 @@ class ClarifyReply(str):
         return obj
 
 
-_OVERTIME_CALC_IDS = {"o1", "o2", "o3"}   # wage, day type, hours (clarify_scenarios.py)
+_OVERTIME_CALC_IDS = {"o1", "o2", "o3"}
+# The tenure question of each scenario (clarify_scenarios.py), for labor_calc.
+_TENURE_IDS = {"dismissal": "d3", "resignation": "s1", "annual_leave": "a1", "pension": "p2"}   # wage, day type, hours (clarify_scenarios.py)
 
 
 def _overtime_ready(analysis: dict) -> bool:
@@ -1168,11 +1171,13 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
         # original one. Keep the original analysis (intent, laws, scenario) and
         # take only newly stated overtime facts from this call.
         print(f"[INTENT] 補問後的陳述句 {prompt!r} 被判為新問題 → 改為補充原問題")
-        ot_new = analysis.get("overtime") if isinstance(analysis.get("overtime"), dict) else {}
+        new = analysis
         analysis = dict(ctx["analysis"])
-        if ot_new:
-            ot_old = analysis.get("overtime") if isinstance(analysis.get("overtime"), dict) else {}
-            analysis["overtime"] = {**ot_old, **{k: v for k, v in ot_new.items() if v is not None}}
+        for key in ("overtime", "calc"):
+            got = new.get(key) if isinstance(new.get(key), dict) else {}
+            if got:
+                old = analysis.get(key) if isinstance(analysis.get(key), dict) else {}
+                analysis[key] = {**old, **{k: v for k, v in got.items() if v is not None}}
         analysis["is_followup"] = True
         analysis["translated_query"] = f"{ctx['query']}（補充：{prompt}）"
 
@@ -1213,7 +1218,22 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
             print(f"[INTENT] 加班費試算只問計算所需的事實，略過：{dropped}")
         questions = build_questions(lacking, limit=MAX_CLARIFY_QUESTIONS) if lang == "繁體中文" else \
             [q for q in questions if q["id"] in lacking]
+    elif isinstance(analysis.get("calc"), dict) and analysis["calc"].get("type") in labor_calc.CALC_TYPES:
+        # Severance / annual leave / notice period: ask only what labor_calc
+        # still lacks (tenure, and for severance wage and 新制/舊制).
+        tenure_id = _TENURE_IDS.get(cl.get("scenario"), "g2")
+        fact_ids = {"tenure": tenure_id, "wage": "d8", "pension": "d7"}
+        lacking = [fact_ids[f] for f in labor_calc.missing_facts(analysis["calc"])]
+        lacking = [qid for qid in lacking if qid not in asked_before and qid not in answered_ids(known)]
+        dropped = [q["id"] for q in questions if q["id"] not in lacking]
+        if dropped:
+            print(f"[INTENT] {analysis['calc']['type']} 試算只問計算所需的事實，略過：{dropped}")
+        questions = build_questions(lacking, limit=MAX_CLARIFY_QUESTIONS) if lang == "繁體中文" else \
+            [q for q in questions if q["id"] in lacking]
     needs = bool(cl.get("needed")) and bool(questions) and analysis.get("intent") == "solve_problem"
+    if needs and labor_calc.compute(analysis.get("calc"), cl.get("scenario")) is not None:
+        print("[INTENT] 試算所需資料已齊全 → 不再追問")
+        needs, questions = False, []
     if needs and _overtime_ready(analysis):
         # Wage, day type and hours are known: the pay can be computed, so answer
         # instead of asking about evidence or exemptions (covered in the answer).
@@ -1248,13 +1268,16 @@ def _answer(query: str, analysis: dict, persona: str, lang: str, history: list,
     ot = analysis.get("overtime") if isinstance(analysis.get("overtime"), dict) else {}
     calc = overtime_pay(ot.get("day_type"), ot.get("hours"),
                         monthly_wage=ot.get("monthly_wage"), hourly_wage=ot.get("hourly_wage")) if ot else None
+    # Severance / annual leave / notice period likewise (labor_calc.py).
+    lcalc = None if calc else labor_calc.compute(analysis.get("calc"),
+                                                 (analysis.get("clarify") or {}).get("scenario"))
     print(f"[INTENT] 分支: 回答 | intent={intent!r} laws={laws} general={bool(missing)} "
-          f"calc={calc.total if calc else None}")
+          f"calc={calc.total if calc else (lcalc.result if lcalc else None)}")
     return query_rag_system(query, persona, lang, search_query_override=search or query,
                             intent=intent, laws=laws,
                             violation=analysis.get("violation"), history=history,
                             missing_fields=missing or None, general=bool(missing),
-                            calc_note=calc.as_prompt() if calc else "")
+                            calc_note=calc.as_prompt() if calc else (lcalc.as_prompt() if lcalc else ""))
 
 
 # ==========================================
@@ -1308,7 +1331,8 @@ def query_rag_system(
         if provided, the internal translation call is skipped.
     missing_fields: facts the user didn't give (the unanswered clarifying
         questions); listed in the prompt so the model doesn't assume them.
-    calc_note: 【試算結果】 block computed in code (overtime_calc.py); the model
+    calc_note: 【試算結果】 block computed in code (overtime_calc.py /
+        labor_calc.py); the model
         must use its numbers instead of doing the arithmetic.
     general: the user skipped the clarifying questions; a consult answer uses
         the 「一般說明」 format (no 結論 the facts can't support).

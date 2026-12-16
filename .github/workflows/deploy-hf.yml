@@ -1,0 +1,62 @@
+# 部署到 Hugging Face Space（手動觸發）
+#
+# 使用方式：GitHub 專案 → Actions → 「Deploy to Hugging Face Space」→ Run workflow，
+# 填要部署的分支（預設 feature/scraper2-data）後按綠色按鈕。
+# 部署內容與本機執行 bash scripts/deploy_hf.sh 相同（該分支最新 commit 的執行檔案）。
+#
+# 需要的設定（只要做一次）：
+#   GitHub 專案 Settings → Secrets and variables → Actions → New repository secret
+#     名稱 HF_TOKEN，值為 Hugging Face 的 fine-grained token（只開這個 Space 的寫入權限）
+# 注意：「Run workflow」按鈕只會在這個檔案存在於預設分支（main）時出現。
+name: Deploy to Hugging Face Space
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 要部署的分支
+        required: true
+        default: feature/scraper2-data
+
+concurrency:
+  group: deploy-hf          # 同一時間只跑一個部署，後按的會排隊
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SPACE: scott0501lin-prog/Labor-Law-RAG
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          lfs: true               # 向量索引存在 Git LFS；推到 HF 時要上傳實際檔案
+          persist-credentials: false
+
+      - name: Check token
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::找不到 HF_TOKEN，請先在 Settings → Secrets and variables → Actions 新增。"
+            exit 1
+          fi
+
+      - name: Deploy
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          git lfs install --local
+          git config user.name  "github-actions (${{ github.actor }})"
+          git config user.email "github-actions@users.noreply.github.com"
+          git remote add space "https://hf_user:${HF_TOKEN}@huggingface.co/spaces/${SPACE}"
+          bash scripts/deploy_hf.sh space
+
+      - name: Summary
+        run: |
+          echo "已部署 ${{ inputs.ref }}@$(git rev-parse --short HEAD)（由 ${{ github.actor }} 觸發）。" >> "$GITHUB_STEP_SUMMARY"
+          echo "HF 會重新建置，約 2–3 分鐘後生效：https://huggingface.co/spaces/${SPACE}" >> "$GITHUB_STEP_SUMMARY"

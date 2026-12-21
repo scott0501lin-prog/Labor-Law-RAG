@@ -25,11 +25,19 @@ _ALIASES = [("勞基法施行細則", "勞動基準法施行細則"), ("勞基�
             ("施行細則", "勞動基準法施行細則"), ("勞退條例", "勞工退休金條例"),
             ("職災保險法", "勞工職業災害保險及保護法"), ("災保法", "勞工職業災害保險及保護法"),
             ("請假規則", "勞工請假規則"), ("勞基法", "勞動基準法")]
-_LAW_NAMES = sorted({n for n in LAWS} | {a for a, _ in _ALIASES}, key=len, reverse=True)
+# Laws outside the database. They must be recognised by name: otherwise
+# 「勞保法第 42 條」 reads as a bare 「第 42 條」 and passes as 勞動基準法第 42 條.
+_OUTSIDE_BASE = ["勞工保險條例", "勞保條例", "勞保法", "就業保險法", "就保法", "性別平等工作法",
+                 "性別工作平等法", "性平法", "性工法", "就業服務法", "就服法", "勞資爭議處理法",
+                 "勞動事件法", "職業安全衛生法", "職安法", "大量解僱勞工保護法", "工會法",
+                 "團體協約法", "全民健康保險法", "健保法", "民事訴訟法", "民法", "刑法", "公司法"]
+OUTSIDE_LAWS = set(_OUTSIDE_BASE) | {n + "施行細則" for n in _OUTSIDE_BASE + [
+    "勞工退休金條例", "勞退條例", "勞工職業災害保險及保護法", "災保法", "最低工資法"]}
+_LAW_NAMES = sorted(set(LAWS) | {a for a, _ in _ALIASES} | OUTSIDE_LAWS, key=len, reverse=True)
 
 _NUM = r"[0-9０-９零〇一二兩三四五六七八九十百千]+"
 _CITE = re.compile(
-    rf"(?P<law>{'|'.join(map(re.escape, _LAW_NAMES))}|同法|同條|本法)?\s*"
+    rf"(?P<law>{'|'.join(map(re.escape, _LAW_NAMES))}|同法|同條|本法)?[」》]?\s*"
     rf"(?:第\s*(?P<art>{_NUM})\s*條(?:\s*之\s*(?P<sub>{_NUM}))?|第\s*(?P<art2>{_NUM})\s*[-－]\s*(?P<sub2>{_NUM})\s*條)"
     rf"(?:\s*第\s*(?P<para>{_NUM})\s*項)?"
 )
@@ -44,7 +52,7 @@ def _canon_law(name: str | None) -> str | None:
     for a, full in _ALIASES:
         if name == a:
             return full
-    return name if name in LAWS else None
+    return name if name in LAWS or name in OUTSIDE_LAWS else None
 
 
 def _int(s: str | None) -> int | None:
@@ -81,6 +89,7 @@ def find_citations(answer: str, default_law: str = "勞動基準法") -> list[Ci
     out: list[Citation] = []
     in_basis = False
     last_law = default_law
+    last_db_law = default_law   # a bare 「第 N 條」 on a later line never inherits an outside law
     last = None
     for line in answer.splitlines():
         if line.lstrip().startswith("#"):
@@ -92,7 +101,7 @@ def find_citations(answer: str, default_law: str = "勞動基準法") -> list[Ci
             if name == "同條" and last:
                 law, art = last
             else:
-                law = _canon_law(name) or (last_law if name in ("同法", "本法") else line_law or last_law)
+                law = _canon_law(name) or (last_law if name in ("同法", "本法") else line_law or last_db_law)
                 main = _int(m.group("art") or m.group("art2"))
                 sub = _int(m.group("sub") or m.group("sub2"))
                 if main is None:
@@ -101,6 +110,8 @@ def find_citations(answer: str, default_law: str = "勞動基準法") -> list[Ci
             if name and _canon_law(name):
                 line_law = law
             last_law, last = law, (law, art)
+            if law not in OUTSIDE_LAWS:
+                last_db_law = law
             out.append(Citation(law, art, _int(m.group("para")), line.strip(), in_basis,
                                 explicit=bool(_canon_law(name)) or name == "同條"))
         for m in _SAME_ARTICLE_PARA.finditer(line):
@@ -149,13 +160,22 @@ def _numbers(text: str) -> set[int]:
     return vals
 
 
+# 「七成」 = 70%, 「七成五」 = 75% (not 「成立」「成年」…)
+_CHENG = re.compile(r"(?<![0-9０-９零〇一二兩三四五六七八九十百千.])([1-9一二兩三四五六七八九])\s*成"
+                    r"([1-9一二三四五六七八九](?![0-9０-９十百千]))?(?![立為年員分本果功效交])")
+
+
+def _cheng_to_percent(m: re.Match) -> str:
+    return f" {cn_to_int(m.group(1)) * 10 + (cn_to_int(m.group(2)) if m.group(2) else 0)}% "
+
+
 _WESTERN_YEARS = (1912, 2100)   # 民國元年 = 1912
 
 
 def _summary_numbers(line: str) -> set[int]:
     """Whole numbers an article summary asserts, minus the citation itself and
     fractions/decimals (「1/3」, 「1.33 倍」, 「三分之一」)."""
-    s = _CITE.sub(" ", line)
+    s = _CHENG.sub(_cheng_to_percent, _CITE.sub(" ", line))
     s = re.sub(r"[0-9０-９]+\s*/\s*[0-9０-９]+", " ", s)
     s = re.sub(rf"{_NUM}分之{_NUM}", " ", s)
     s = re.sub(r"[0-9]+\.[0-9]+(?!\s*萬)", " ", s)
@@ -170,7 +190,7 @@ def check_answer(answer: str, articles: dict[tuple, str]) -> CheckResult:
     # A bare 「第 70 條」 inherits the last law named on the line; if that law
     # has no such article, take the law that does (勞基法 first).
     for c in res.citations:
-        if not c.explicit and (c.law, c.article_no) not in articles:
+        if not c.explicit and c.law not in OUTSIDE_LAWS and (c.law, c.article_no) not in articles:
             for law in ["勞動基準法"] + [l for l in LAWS if l != "勞動基準法"]:
                 if (law, c.article_no) in articles:
                     c.law = law
@@ -186,7 +206,10 @@ def check_answer(answer: str, articles: dict[tuple, str]) -> CheckResult:
         label = f"{c.law}{c.article_no.replace(' ', '')}"
         text = articles.get(key)
         if text is None:
-            if key not in seen:
+            if key not in seen and c.law in OUTSIDE_LAWS:
+                hint = "；若指職業災害保險，正確名稱是「勞工職業災害保險及保護法」（災保法）" if c.law == "勞保法" else ""
+                res.problems.append(f"「{label}」不在本系統收錄的法規內，無法核對{hint}。")
+            elif key not in seen:
                 res.problems.append(f"「{label}」在資料庫中找不到，可能是錯誤引用。")
             seen.add(key)
             continue

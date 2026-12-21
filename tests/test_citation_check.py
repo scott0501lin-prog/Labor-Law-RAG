@@ -63,10 +63,6 @@ class TestCitationCheck(unittest.TestCase):
         self.assertEqual(r.problems, [])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestFalseAlarmFixes(unittest.TestCase):
     def test_numbers_checked_against_all_articles_on_line(self):
         ans = "### 法條依據\n- 勞動基準法第 24 條、第 79 條：未依規定加給者，處 2 萬元以上 100 萬元以下罰鍰。"
@@ -97,3 +93,48 @@ class TestYearsAndWording(unittest.TestCase):
         self.assertEqual(len(r.problems), 1)
         self.assertIn("找不到", r.problems[0])
         self.assertNotIn("不符", r.problems[0])
+
+
+class TestOutsideLaws(unittest.TestCase):
+    ACC = "勞工職業災害保險及保護法"
+
+    def setUp(self):
+        self.db = dict(DB)
+        # 勞基法 has the same article number, which used to hide the mistake
+        self.db[("勞動基準法", "第 42 條")] = "【勞動基準法 第 42 條】\n不得強制其工作。"
+        self.db[(self.ACC, "第 42 條")] = f"【{self.ACC} 第 42 條】\n得請領傷病給付。"
+        self.db[(self.ACC, "第 90 條")] = f"【{self.ACC} 第 90 條】\n得請求其返還。"
+
+    def test_laobao_law_is_reported(self):
+        for cite in ("勞保法第 42 條", "勞保法第 90 條", "「勞保法」第 42 條"):
+            r = check_answer(f"傷病給付最長 2 年（{cite}）。", self.db)
+            self.assertEqual(len(r.problems), 1, cite)
+            self.assertIn("災保法", r.problems[0])
+
+    def test_correct_short_name_passes(self):
+        r = check_answer("傷病給付（災保法第 42 條）、返還（災保法第 90 條）。", self.db)
+        self.assertEqual(r.problems, [])
+        self.assertEqual({c.law for c in r.citations}, {self.ACC})
+
+    def test_bare_article_on_same_line_inherits_outside_law(self):
+        r = check_answer("依勞工保險條例第 28 條、第 42 條辦理。", self.db)
+        self.assertEqual(len(r.problems), 2)
+
+    def test_outside_law_does_not_leak_to_next_line(self):
+        r = check_answer("依勞工保險條例第 28 條辦理。\n另依第 24 條計算。", self.db)
+        self.assertEqual(len(r.problems), 1)
+        self.assertEqual(r.citations[-1].law, "勞動基準法")
+
+    def test_outside_enforcement_rules_are_not_lsa_rules(self):
+        r = check_answer("依勞工保險條例施行細則第 7 條辦理。", self.db)
+        self.assertEqual(len(r.problems), 1)
+
+    def test_cheng_is_read_as_percent(self):
+        db = {(self.ACC, "第 42 條"): f"【{self.ACC} 第 42 條】\n第三個月起按百分之七十發給。"}
+        for words, n in (("七成", 0), ("7 成", 0), ("七成發給", 0), ("八成", 1), ("七成五", 1)):
+            r = check_answer(f"### 法條依據\n- {self.ACC}第 42 條：第三個月起按{words}。", db)
+            self.assertEqual(len(r.problems), n, words)
+
+
+if __name__ == "__main__":
+    unittest.main()

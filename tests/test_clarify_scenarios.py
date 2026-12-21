@@ -3,11 +3,13 @@
     python -m unittest tests.test_clarify_scenarios -v
 """
 import os
+import re
 import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Fronted"))
-from clarify_scenarios import (answered_ids, build_questions, parse_ask,
+FRONT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Fronted")
+sys.path.insert(0, FRONT)
+from clarify_scenarios import (GENERIC, KNOWN_FACTS, SCENARIOS, answered_ids, build_questions, parse_ask,
                                quoted_ids, scenario_questions)  # noqa: E402
 
 
@@ -15,7 +17,6 @@ class TestAnswered(unittest.TestCase):
     def test_user_case(self):
         ids = answered_ids("我打工了45天，主管不讓我辭職，說要多上30天才能辭職，我該怎麼辦")
         self.assertIn("s1", ids)      # tenure given
-        self.assertIn("g3", ids)      # employment type given (打工)
         self.assertNotIn("s2", ids)   # contract term not given
 
     def test_overtime_facts(self):
@@ -47,9 +48,9 @@ class TestAnswered(unittest.TestCase):
 
     def test_injury_facts(self):
         ids = answered_ids("我早上騎車正常路線上班途中發生車禍骨折，沒辦法工作休養了兩個月，這算職災嗎？薪水怎麼算？")
-        self.assertTrue({"i1", "i3", "i5"} <= ids)   # commuting, treated, unable to work
+        self.assertTrue({"i1", "i5"} <= ids)         # commuting, unable to work
         self.assertNotIn("i6", ids)                  # company compensation: not given
-        self.assertEqual(answered_ids("工作受傷，公司需要負責嗎？") & {"i1", "i3", "i5"}, set())
+        self.assertEqual(answered_ids("工作受傷，公司需要負責嗎？") & {"i1", "i5"}, set())
 
     def test_quoted_answer_must_be_in_the_message(self):
         text = "我請事假去搬家，公司扣我全勤獎金，做到現在快滿一年半"
@@ -73,11 +74,22 @@ class TestAnswered(unittest.TestCase):
     def test_no_scenario_means_no_questions(self):
         def ids(scenario, *asked):
             return [q["id"] for q in scenario_questions(scenario, build_questions(list(asked)))]
-        self.assertEqual(ids("other", "g2", "g5", "g7"), [])       # the reported case
-        self.assertEqual(ids("other", "w4", "d3"), [])             # borrowed from other scenarios
+        self.assertEqual(ids("other", "g2"), [])                   # tenure alone is padding
+        self.assertEqual(ids("other", "w1", "d3"), [])             # borrowed from other scenarios
         self.assertEqual(ids(None, "g2"), [])
-        self.assertEqual(ids("other", "g4", "g1", "g7"), ["g4"])   # unclear what happened
+        self.assertEqual(ids("other", "g4", "g2"), ["g4"])         # unclear what happened
         self.assertEqual(ids("personal_leave", "e1", "g2", "g4"), ["e1"])
+
+    def test_no_orphan_question_ids(self):
+        known = {q for _, _, qs in SCENARIOS.values() for q, _, _ in qs} | {q for q, _, _ in GENERIC}
+        self.assertEqual({q for q, _, _ in GENERIC}, {"g2", "g4"})
+        used = {q for _, ids in KNOWN_FACTS for q in ids}
+        for name in ("app.py", "intent_config.py"):
+            with open(os.path.join(FRONT, name), encoding="utf-8") as f:
+                src = f.read()
+            pat = r'"([a-z]\d)"' if name == "app.py" else r"(?<![A-Za-z0-9])([a-z]\d)(?![A-Za-z0-9])"
+            used |= set(re.findall(pat, src))
+        self.assertEqual(used - known, set())
 
 
 if __name__ == "__main__":

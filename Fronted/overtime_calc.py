@@ -42,10 +42,10 @@ class OvertimeResult:
 
     def as_prompt(self) -> str:
         out = ["【試算結果】（由程式依下列規則計算，回答時直接使用這些數字，不要自行重算）",
-               f"- 情況：{self.day_type}出勤 {self.hours:g} 小時",
+               f"- 情況：{self.day_type}出勤 {self.hours:g} 小時（單日）",
                f"- 平日每小時工資額：{self.hourly_note}"]
         out += [f"- {l}" for l in self.lines]
-        out.append(f"- 合計：約新臺幣 {self.total:,} 元（四捨五入至元）")
+        out.append(f"- 單日合計：約新臺幣 {self.total:,} 元（四捨五入至元；這是一天的加班費，不是每月金額）")
         out += [f"- 注意：{w}" for w in self.warnings]
         out.append(f"- 依據：{'；'.join(self.basis)}")
         return "\n".join(out)

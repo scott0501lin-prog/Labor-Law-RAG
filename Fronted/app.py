@@ -932,9 +932,8 @@ class ClarifyReply(str):
         return obj
 
 
-_OVERTIME_CALC_IDS = {"o1", "o2", "o3"}
 # The tenure question of each scenario (clarify_scenarios.py), for labor_calc.
-_TENURE_IDS = {"dismissal": "d3", "resignation": "s1", "annual_leave": "a1", "pension": "p2"}   # wage, day type, hours (clarify_scenarios.py)
+_TENURE_IDS = {"dismissal": "d3", "resignation": "s1", "annual_leave": "a1"}
 
 
 def _overtime_ready(analysis: dict) -> bool:
@@ -1223,7 +1222,7 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
     print(f"[INTENT] 情境={cl.get('scenario')!r} ask={cl.get('ask')} 已問過={sorted(asked_before)}")
     if isinstance(analysis.get("overtime"), dict):
         # The user wants their overtime pay: only wage, day type and hours change
-        # the amount. Evidence / 責任制 questions (o4, o5) are covered in the
+        # the amount. Evidence and 責任制 are covered in the
         # answer — 「月薪 36,000，上週六被叫去加班」 was asked both.
         # Asked from what overtime_calc still lacks, so a missing fact the model
         # didn't pick (e.g. hours) is still asked.

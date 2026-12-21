@@ -54,6 +54,12 @@ class TestOvertime(unittest.TestCase):
         self.assertEqual(overtime_pay("國假", 8, monthly_wage=36000).total, 1200)
         self.assertEqual(overtime_pay("平日", 2, hourly_wage=150).total, 400)
 
+    def test_prompt_says_the_total_is_for_one_day(self):
+        # 「每天加班 2 小時，月薪 4 萬」 was answered 「每月加班費約為 444 元」
+        text = overtime_pay("平日", 2, monthly_wage=40000).as_prompt()
+        self.assertIn("單日合計：約新臺幣 444 元", text)
+        self.assertIn("不是每月金額", text)
+
 
 if __name__ == "__main__":
     unittest.main()

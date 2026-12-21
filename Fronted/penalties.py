@@ -105,6 +105,28 @@ def penalties_for(results: list[tuple], pmap: dict, limit: int = 2) -> list[tupl
 _ITEM = re.compile(r"^[一二三四五六七八九十]+、")
 
 
+def applicable_paragraphs(text: str, articles) -> str:
+    """「第 43 條 → 第 1 項」: which 項 of a penalty article cites each of
+    *articles* (its own law's numbers). Left to the model, 第 43 條 was matched
+    to 第 79 條第 3 項 (2–30 萬) instead of 第 1 項第 3 款 (2–100 萬)."""
+    body = re.sub(r"^【[^】]*】\s*", "", text)
+    paras: list[str] = []
+    for line in (l.strip() for l in body.splitlines()):
+        if not line:
+            continue
+        if _ITEM.match(line) and paras:
+            paras[-1] += "\n" + line
+        else:
+            paras.append(line)
+    cited = [cited_articles(p) for p in paras]
+    out = []
+    for art in dict.fromkeys(articles):
+        hits = [f"第 {n} 項" for n, c in enumerate(cited, 1) if art in c]
+        if hits:
+            out.append(f"違反{art} → {'或'.join(hits)}" + ("（依違反的項次而定）" if len(hits) > 1 else ""))
+    return "；".join(out)
+
+
 def label_paragraphs(text: str) -> str:
     """Prefix each 項 with 「第 N 項：」 so the model cites the right paragraph.
 

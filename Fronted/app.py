@@ -750,11 +750,11 @@ from prompt_helpers import (
     stream_reply,
 )
 from intent_router import make_plan, heuristic_intent, detect_laws, INTENTS
-from penalties import build_penalty_map, penalties_for, label_paragraphs
+from penalties import build_penalty_map, penalties_for, label_paragraphs, applicable_paragraphs
 from overtime_calc import overtime_pay
 import labor_calc
 from scope_guard import keep_in_scope
-from clarify_scenarios import build_questions, answered_ids
+from clarify_scenarios import build_questions, answered_ids, parse_ask, quoted_ids, scenario_questions
 from citation_check import check_answer, format_result
 
 PENALTY_POOL = 10   # law results searched for penalty provisions when asked about 罰則
@@ -951,9 +951,9 @@ def _pick_questions(cl: dict, lang: str, known_text: str = "", exclude: set | No
     appear in *known_text* (the user's messages) are dropped in code — the
     model sometimes re-asked them. Other UI languages use the model's
     translation of those questions when it lines up."""
-    ask = [str(x).strip() for x in (cl.get("ask") or []) if isinstance(x, (str, int))]
+    ask = [qid for qid, *_ in parse_ask(cl.get("ask"))]
     tr_all = _clean_questions(cl.get("translated"))
-    done = answered_ids(known_text) | set(exclude or ())
+    done = answered_ids(known_text) | quoted_ids(cl.get("ask"), known_text) | set(exclude or ())
     keep = [i for i, qid in enumerate(ask) if qid not in done]
     if done & set(ask):
         print(f"[INTENT] 已提供的事實不再追問：{sorted(done & set(ask))}")
@@ -1207,6 +1207,9 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
         # plus the answers joined in code. The model's rewrite (query) still
         # goes to the answer call, but it varies per run, and so did retrieval.
         search = f"{ctx['search']}；{_answers_only(prompt)}"
+        # The rewrite can drop a terse reply (「不是」 vanished, and the answer said
+        # the fact was unknown), so the answer call also gets it verbatim.
+        query += f"（系統追問：{'／'.join(q['q'] for q in ctx['questions'])} 使用者回答：{prompt}）"
     else:
         search = query
     cl = analysis.get("clarify") or {}
@@ -1215,6 +1218,7 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
     # user has replied, even tersely (「5萬 休息日 沒有」 answered 責任制 with
     # 「沒有」, and the next round asked it again). Not answering one = skip.
     asked_before = set(ctx.get("asked", [])) if ctx and analysis.get("is_followup") else set()
+    given = answered_ids(known) | quoted_ids(cl.get("ask"), known)
     questions = _pick_questions(cl, lang, known, exclude=asked_before)
     print(f"[INTENT] 情境={cl.get('scenario')!r} ask={cl.get('ask')} 已問過={sorted(asked_before)}")
     if isinstance(analysis.get("overtime"), dict):
@@ -1226,7 +1230,7 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
         ot = analysis["overtime"]
         lacking = [qid for qid, have in (("o1", ot.get("monthly_wage") or ot.get("hourly_wage")),
                                          ("o2", ot.get("day_type")), ("o3", ot.get("hours")))
-                   if not have and qid not in asked_before and qid not in answered_ids(known)]
+                   if not have and qid not in asked_before and qid not in given]
         dropped = [q["id"] for q in questions if q["id"] not in lacking]
         if dropped:
             print(f"[INTENT] 加班費試算只問計算所需的事實，略過：{dropped}")
@@ -1238,12 +1242,17 @@ def _handle_prompt(prompt: str, persona: str, lang: str) -> str | Iterator[str]:
         tenure_id = _TENURE_IDS.get(cl.get("scenario"), "g2")
         fact_ids = {"tenure": tenure_id, "wage": "d8", "pension": "d7"}
         lacking = [fact_ids[f] for f in labor_calc.missing_facts(analysis["calc"])]
-        lacking = [qid for qid in lacking if qid not in asked_before and qid not in answered_ids(known)]
+        lacking = [qid for qid in lacking if qid not in asked_before and qid not in given]
         dropped = [q["id"] for q in questions if q["id"] not in lacking]
         if dropped:
             print(f"[INTENT] {analysis['calc']['type']} 試算只問計算所需的事實，略過：{dropped}")
         questions = build_questions(lacking, limit=MAX_CLARIFY_QUESTIONS) if lang == "繁體中文" else \
             [q for q in questions if q["id"] in lacking]
+    else:
+        kept = scenario_questions(cl.get("scenario"), questions)
+        if len(kept) < len(questions):
+            print(f"[INTENT] 沒有專屬情境或屬通用題，略過：{[q['id'] for q in questions if q not in kept]}")
+        questions = kept
     needs = bool(cl.get("needed")) and bool(questions) and analysis.get("intent") == "solve_problem"
     if needs and not ctx and _is_general_question(prompt):
         print(f"[INTENT] 第三人稱的一般問題 → 不反問，直接回答（模型挑了 {[q['id'] for q in questions]}）")
@@ -1472,6 +1481,11 @@ def query_rag_system(
             law_ctx += f"【法規內容】：{display}\n【條號】：{m.get('source', '')} {m.get('article_no', '')}\n\n"
         for d, m in pen_results:
             display = label_paragraphs(m.get("display_text", d))
+            applies = applicable_paragraphs(m.get("display_text", d),
+                                            [lm.get("article_no") for _, lm, _ in src
+                                             if lm.get("source") == m.get("source")])
+            if applies:
+                display += f"\n【適用項次】：{applies}"
             law_ctx += (f"【罰則條文】（違反上列條文時的罰鍰）：{display}\n"
                         f"【條號】：{m.get('source', '')} {m.get('article_no', '')}\n\n")
 

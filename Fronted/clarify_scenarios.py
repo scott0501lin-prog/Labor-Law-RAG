@@ -10,6 +10,8 @@ Pure Python (no Streamlit).
 """
 from __future__ import annotations
 
+import re as _re
+
 YES_NO = ["有", "沒有"]
 
 # key: (name, example question, [(id, question, options), ...])
@@ -77,6 +79,11 @@ SCENARIOS: dict[str, tuple[str, str, list[tuple[str, str, list[str]]]]] = {
         ("l1", "今年（含這次）您累計請了幾天普通傷病假？", ["30 天以內", "超過 30 天", "不確定"]),
         ("l2", "公司扣的是請假當天的工資，還是全勤獎金？", ["當天工資", "全勤獎金", "兩者都扣"]),
     ]),
+    # 不在團隊「情境」文件中：2026-12-21 新增。事假依法不給工資（勞工請假規則 §7），天數不影響結論；
+    # 能不能扣全勤獎金只取決於是否為親自照顧家庭成員而請（§9 I ③）。
+    "personal_leave": ("事假與全勤獎金問題", "請事假公司可以扣全勤獎金嗎？", [
+        ("e1", "這次請事假，是為了親自照顧家人嗎？（例如家人生病、受傷需要照顧）", ["是", "不是"]),
+    ]),
     "contract": ("勞動契約問題", "公司可以任意更改我的工作內容嗎？", [
         ("c1", "您原本的工作職務是什麼？", []),
         ("c2", "公司希望將您的工作調整成什麼內容？", []),
@@ -108,7 +115,10 @@ SCENARIOS: dict[str, tuple[str, str, list[tuple[str, str, list[str]]]]] = {
     ]),
 }
 
-# 「建議加入的通用反問問題」: usable in any scenario, and the only ones for "other".
+# 「建議加入的通用反問問題」. Only g4 is offered to the model, for messages that
+# don't say what happened; g2 is also used by the 試算 path when tenure is
+# missing. The rest never changed an answer and are kept for reference.
+UNCLEAR_ID = "g4"
 GENERIC: list[tuple[str, str, list[str]]] = [
     ("g1", "請問事情發生在什麼時候？", []),
     ("g2", "您在這家公司工作多久了？", []),
@@ -128,10 +138,54 @@ def catalog_text() -> str:
     lines = []
     for key, (name, example, qs) in SCENARIOS.items():
         lines.append(f"[{key}] {name}（例：「{example}」）")
-        lines += [f"  {qid} {q}" for qid, q, _ in qs]
-    lines.append("[通用，任何情境都可用；other 情境只能用這些]")
-    lines += [f"  {qid} {q}" for qid, q, _ in GENERIC]
+        lines += [f"  {qid} {q}" + (f"（選項：{'／'.join(opts)}）" if opts else "") for qid, q, opts in qs]
+    lines.append("[other] 不屬於以上情境（只有完全看不出公司做了什麼事時，才能問這一題）")
+    lines += [f"  {qid} {q}" for qid, q, _ in GENERIC if qid == UNCLEAR_ID]
     return "\n".join(lines)
+
+
+def scenario_questions(scenario, questions: list[dict]) -> list[dict]:
+    """No matching scenario → no questions: answer directly. One exception:
+    when the model can't tell what the employer did (it picks g4), ask only that."""
+    if scenario in SCENARIOS:
+        generic = {qid for qid, _, _ in GENERIC}
+        specific = [q for q in questions if q["id"] not in generic]
+        if specific:
+            return specific
+    return [q for q in questions if q["id"] == UNCLEAR_ID]
+
+
+def parse_ask(raw) -> list[tuple[str, str, str]]:
+    """The model's clarify.ask → [(question id, quoted user words, answer)],
+    "" where not given. Bare ids are accepted too."""
+    out = []
+    for item in raw if isinstance(raw, list) else []:
+        if isinstance(item, dict):
+            qid, said, answer = item.get("id"), item.get("said"), item.get("answer")
+        else:
+            qid, said, answer = item, "", ""
+        if isinstance(qid, (str, int)) and str(qid).strip():
+            out.append((str(qid).strip(), said.strip() if isinstance(said, str) else "",
+                        str(answer).strip() if isinstance(answer, (str, int, float)) else ""))
+    return out
+
+
+def _bare(text: str) -> str:
+    return _re.sub(r"[\W_]+", "", text or "").lower()
+
+
+def quoted_ids(raw, user_text: str) -> set[str]:
+    """Ids the model marked as already answered, kept only when the words it
+    quotes really are in *user_text* (an invented quote is ignored) and it could
+    name the answer: one of the options, where the question has options
+    (「家裡有急事」 was quoted for 「是否照顧家人」 but settles neither 是 nor 不是)."""
+    text = _bare(user_text)
+    out = set()
+    for qid, said, answer in parse_ask(raw):
+        opts = [o for o in _BY_ID.get(qid, ("", []))[1] if not o.startswith("不確定")]
+        if len(_bare(said)) >= 2 and _bare(said) in text and (answer in opts if opts else answer):
+            out.add(qid)
+    return out
 
 
 def build_questions(ids, limit: int = 3) -> list[dict]:
@@ -150,7 +204,8 @@ def build_questions(ids, limit: int = 3) -> list[dict]:
 # ── Facts the user already gave → questions that must not be asked again ──
 # The intent prompt says so too, but the model still re-asked 「您在公司工作多久了？」
 # after 「我打工了45天」 in one of four runs; this is the deterministic guard.
-import re as _re
+# FROZEN (2026-12-21): don't add patterns for single phrasings. New wordings are
+# handled by quoted_ids(): the model quotes the user's words, code verifies them.
 
 _CN_NUM = "0-9０-９一二兩三四五六七八九十百半"
 KNOWN_FACTS: list[tuple[_re.Pattern, tuple[str, ...]]] = [

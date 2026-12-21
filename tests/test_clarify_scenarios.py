@@ -7,7 +7,8 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Fronted"))
-from clarify_scenarios import answered_ids, build_questions  # noqa: E402
+from clarify_scenarios import (answered_ids, build_questions, parse_ask,
+                               quoted_ids, scenario_questions)  # noqa: E402
 
 
 class TestAnswered(unittest.TestCase):
@@ -49,6 +50,34 @@ class TestAnswered(unittest.TestCase):
         self.assertTrue({"i1", "i3", "i5"} <= ids)   # commuting, treated, unable to work
         self.assertNotIn("i6", ids)                  # company compensation: not given
         self.assertEqual(answered_ids("工作受傷，公司需要負責嗎？") & {"i1", "i3", "i5"}, set())
+
+    def test_quoted_answer_must_be_in_the_message(self):
+        text = "我請事假去搬家，公司扣我全勤獎金，做到現在快滿一年半"
+
+        def ids(qid, said, answer):
+            return quoted_ids([{"id": qid, "said": said, "answer": answer}], text)
+        self.assertEqual(ids("e1", "請事假去搬家", "不是"), {"e1"})
+        self.assertEqual(ids("e1", "請事假，去搬家。", "不是"), {"e1"})    # punctuation
+        self.assertEqual(ids("a1", "快滿一年半", "一年半"), {"a1"})        # free-form answer
+        self.assertEqual(ids("e1", "照顧家人", "是"), set())               # invented quote
+        self.assertEqual(ids("e1", "請事假去搬家", "搬家"), set())         # not one of the options
+        self.assertEqual(ids("l1", "去搬家", "不確定"), set())             # 不確定 is not an answer
+        self.assertEqual(ids("a1", "快滿一年半", ""), set())
+        self.assertEqual(quoted_ids(["l1", {"id": "l2"}, None], text), set())
+
+    def test_parse_ask_accepts_bare_ids(self):
+        self.assertEqual(parse_ask(["o1", {"id": "o2", "said": " 平日 ", "answer": "平日"}, {"said": "x"}, None]),
+                         [("o1", "", ""), ("o2", "平日", "平日")])
+        self.assertEqual(parse_ask(None), [])
+
+    def test_no_scenario_means_no_questions(self):
+        def ids(scenario, *asked):
+            return [q["id"] for q in scenario_questions(scenario, build_questions(list(asked)))]
+        self.assertEqual(ids("other", "g2", "g5", "g7"), [])       # the reported case
+        self.assertEqual(ids("other", "w4", "d3"), [])             # borrowed from other scenarios
+        self.assertEqual(ids(None, "g2"), [])
+        self.assertEqual(ids("other", "g4", "g1", "g7"), ["g4"])   # unclear what happened
+        self.assertEqual(ids("personal_leave", "e1", "g2", "g4"), ["e1"])
 
 
 if __name__ == "__main__":

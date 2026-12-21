@@ -135,6 +135,10 @@ class TestOutsideLaws(unittest.TestCase):
             r = check_answer(f"### 法條依據\n- {self.ACC}第 42 條：第三個月起按{words}。", db)
             self.assertEqual(len(r.problems), n, words)
 
+    def test_paragraph_reference_is_not_an_amount(self):
+        r = check_answer("### 法條依據\n- 勞動基準法第 24 條：加班費標準（該條第 3 項另有規定）。", DB)
+        self.assertEqual(r.problems, [])
+
 
 if __name__ == "__main__":
     unittest.main()

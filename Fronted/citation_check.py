@@ -180,7 +180,7 @@ def _summary_numbers(line: str) -> set[int]:
     s = re.sub(rf"{_NUM}分之{_NUM}", " ", s)
     s = re.sub(r"[0-9]+\.[0-9]+(?!\s*萬)", " ", s)
     s = re.sub(r"[一二三四五六七八九十]+、", " ", s)          # 款 markers
-    s = re.sub(rf"第\s*{_NUM}\s*[款目]", " ", s)
+    s = re.sub(rf"第\s*{_NUM}\s*[項款目]", " ", s)
     return {n for n in _numbers(s) if n >= 2}
 
 

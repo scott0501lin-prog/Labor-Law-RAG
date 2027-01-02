@@ -46,6 +46,7 @@ TESTSET = os.path.join(ROOT, "eval", "taipei_faq_testset.json")
 OUT_JSON = os.path.join(ROOT, "eval", "answer_quality_results.json")
 OUT_CSV = os.path.join(ROOT, "eval", "answer_quality_sheet.csv")
 SAMPLE_N, SEED = 20, 20261216
+TAIPEI = "臺北市政府勞動局"
 JUDGE_MODEL = "claude-sonnet-5-5"   # not the answer model (Haiku), so it doesn't grade its own style
 
 JUDGE_SYSTEM = """你是台灣勞動法規的評分員。請比較「系統回答」與「參考答案」（臺北市政府勞動局常見問答），依下列標準評分，
@@ -152,20 +153,26 @@ def ask(question: str) -> tuple[str, bool]:
     return str(at.session_state["messages"][-1]["content"]), clarified
 
 
-def judge(client, item: dict, answer: str) -> dict:
-    user = (f"## 問題\n{item['question']}\n\n## 參考答案（臺北市政府勞動局）\n{item['answer']}\n\n"
+def judge(client, item: dict, answer: str, source: str = TAIPEI) -> dict:
+    """*source*: the bureau whose FAQ gave the reference answer (the Taipei
+    prompt stays word for word as before)."""
+    user = (f"## 問題\n{item['question']}\n\n## 參考答案（{source}）\n{item['answer']}\n\n"
             f"## 系統回答\n{strip_check(answer)}")
-    resp = client.messages.create(model=JUDGE_MODEL, max_tokens=4000, system=JUDGE_SYSTEM,
+    resp = client.messages.create(model=JUDGE_MODEL, max_tokens=4000,
+                                  system=JUDGE_SYSTEM.replace(TAIPEI, source),
                                   thinking={"type": "adaptive"}, output_config={"effort": "medium"},
                                   messages=[{"role": "user", "content": user}])
+    usage = {"in": resp.usage.input_tokens, "out": resp.usage.output_tokens}
     if resp.stop_reason == "refusal":
-        return {"error": "refusal"}
+        return {"error": "refusal", "_usage": usage}
     text = "".join(b.text for b in resp.content if b.type == "text").strip()
     m = re.search(r"\{.*\}", text, re.S)
     try:
-        return json.loads(m.group(0)) if m else {"error": text[:200]}
+        out = json.loads(m.group(0)) if m else {"error": text[:200]}
     except json.JSONDecodeError:
-        return {"error": text[:200]}
+        out = {"error": text[:200]}
+    out["_usage"] = usage
+    return out
 
 
 def write_sheet(rows: list[dict]) -> None:
@@ -216,14 +223,20 @@ def main():
     ap.add_argument("--all", action="store_true", help="all 84 questions instead of the 20-question sample")
     ap.add_argument("--rejudge", action="store_true", help="re-grade the saved answers without asking again")
     ap.add_argument("--no-judge", action="store_true")
+    ap.add_argument("--testset", default=TESTSET, help="another test set, e.g. eval/city_faq_testset.json")
+    ap.add_argument("--tag", default="", help="suffix for the output files, e.g. city")
     args = ap.parse_args()
+    global OUT_JSON, OUT_CSV
+    if args.tag:
+        OUT_JSON = OUT_JSON.replace(".json", f"_{args.tag}.json")
+        OUT_CSV = OUT_CSV.replace(".csv", f"_{args.tag}.csv")
 
     if args.rejudge:
         with open(OUT_JSON, encoding="utf-8") as f:
             rows = json.load(f)["rows"]
     else:
         _stub_db()
-        with open(TESTSET, encoding="utf-8") as f:
+        with open(args.testset, encoding="utf-8") as f:
             items = json.load(f)
         chosen = items if args.all else sample(items)
         rows = []
@@ -231,6 +244,7 @@ def main():
             answer, clarified = ask(it["question"])
             rows.append({"id": it["id"], "category": it["category"], "question": it["question"],
                          "reference": it["answer"], "url": it.get("url"), "expected": it["expected"],
+                         "source": it.get("source") or TAIPEI,
                          "answer": answer, "clarified": clarified})
             print(f"[{i}/{len(chosen)}] {it['question']}", flush=True)
 
@@ -242,7 +256,13 @@ def main():
         load_dotenv(os.path.join(ROOT, ".env"))
         client = anthropic.Anthropic()
         for r in rows:
-            r["judge"] = judge(client, {"question": r["question"], "answer": r["reference"]}, r["answer"])
+            r["judge"] = judge(client, {"question": r["question"], "answer": r["reference"]}, r["answer"],
+                               r.get("source") or TAIPEI)
+        used = [r["judge"].get("_usage") for r in rows if r.get("judge") and r["judge"].get("_usage")]
+        if used:
+            tin, tout = sum(u["in"] for u in used), sum(u["out"] for u in used)
+            print(f"judge tokens: in {tin:,} out {tout:,} ≈ US${tin * 2e-6 + tout * 10e-6:.2f} "
+                  f"({JUDGE_MODEL} $2/$10 per MTok)")
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump({"judge_model": None if args.no_judge else JUDGE_MODEL, "rows": rows}, f,
